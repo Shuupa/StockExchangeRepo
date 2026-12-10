@@ -1,27 +1,42 @@
 #pragma once
 #include "BaseAsset.hpp"
+#include "PriceHistory.hpp"
 #include <string>
+#include <memory>
 #include <iostream>
 
 class Stock : public BaseAsset {
 private:
     std::string m_ticker;
-    static int m_count;
+    std::shared_ptr<PriceHistory> m_history; // вложенный объект: у копий он либо общий, либо свой
+    static int m_count;                      // сколько акций существует сейчас
 
 public:
-    // Основной конструктор
-    Stock(const std::string& ticker, const std::string& title, double price);
+    // Тег: «копия делит историю цен с оригиналом» (поверхностное копирование)
+    struct ShareHistory {};
 
-    // Конструктор для совместимости со старым кодом
-    Stock(const std::string& ticker, double price);
+    Stock();                                                                  // по умолчанию
+    Stock(const std::string& ticker, const std::string& title, double price); // с параметрами
+    Stock(const std::string& ticker, double price);                           // для старого кода
+    Stock(const Stock& other);                      // копирования: глубокая копия истории
+    Stock(const Stock& other, ShareHistory);        // поверхностная копия: история общая
+    Stock(Stock&& other) noexcept;                  // перемещения
+    Stock& operator=(const Stock& other);
+    Stock& operator=(Stock&& other) noexcept;
+    ~Stock() noexcept override;
 
     static int GetStockCount();
 
     double GetDailyYield() const override;
     std::string Describe() const override;
 
-    // Клонирование
+    // Клонирование (глубокое)
     std::unique_ptr<BaseAsset> Clone() const override;
+
+    // История цен
+    void RecordPrice(double price);
+    std::size_t HistorySize() const;
+    long HistoryUseCount() const;
 
     // --- Обертки для старых классов ---
     std::string getTicker() const { return m_ticker; }

@@ -2,6 +2,7 @@
 #include "Bond.hpp"
 #include "ForecastModel.hpp"
 #include "StockExchange.hpp"
+#include "PriceLogger.hpp"
 #include "Wallet.hpp"
 #include "Portfolio.hpp"
 #include "Trader.hpp"
@@ -10,6 +11,8 @@
 #include <iostream>
 #include <stdexcept>
 #include <memory>
+#include <string>
+#include <utility>
 #include <clocale>
 
 // ===============================================================
@@ -19,10 +22,13 @@ void runLab4Demo()
 {
     std::cout << "ЛАБОРАТОРНАЯ 4: НАСЛЕДОВАНИЕ\n";
 
-    std::cout << "\n1. Создание объектов и порядок конструкторов\n";
-    Stock apple("AAPL", "Apple Inc.", 230.0);
+    std::cout << "\n1. Конструкторы: по умолчанию, с параметрами, копирования, перемещения\n";
+    Stock empty;                              // по умолчанию
+    Stock apple("AAPL", "Apple Inc.", 230.0); // с параметрами: сначала BaseAsset(), потом Stock()
     Bond govBond("US Treasury", 1000.0, 5.0);
-    std::cout << "Всего создано акций: " << Stock::GetStockCount() << "\n";
+    Stock copied = apple;                     // копирования
+    Stock moved = std::move(copied);          // перемещения
+    std::cout << "Сейчас существует акций: " << Stock::GetStockCount() << "\n";
 
     std::cout << "\n2. Полиморфизм и виртуальный деструктор\n";
     {
@@ -33,36 +39,52 @@ void runLab4Demo()
         for (const auto& asset : assets) {
             std::cout << asset->Describe() << "\n";
         }
-        std::cout << "Выход из блока (вызов виртуальных деструкторов):\n";
+        std::cout << "Выход из блока (виртуальные деструкторы: сначала наследник, затем база):\n";
     }
 
-    std::cout << "\n3. Глубокое копирование и клонирование\n";
+    std::cout << "\n3. Поверхностное и глубокое копирование (вложенный объект — история цен)\n";
     Stock original("SBER", "Sberbank", 300.0);
-    std::cout << "Оригинал цена: " << original.GetPrice() << "\n";
+    original.RecordPrice(305.0);
+    std::cout << "Оригинал: записей в истории " << original.HistorySize() << "\n";
 
-    Stock deepCopy = original;
-    deepCopy.SetPrice(350.0);
-    std::cout << "Оригинал после изменения копии: " << original.GetPrice() << " (не изменился)\n";
-    std::cout << "Копия цена: " << deepCopy.GetPrice() << "\n";
+    Stock deepCopy = original; // конструктор копирования — глубокая копия
+    deepCopy.RecordPrice(350.0);
+    std::cout << "После deepCopy.RecordPrice(): оригинал " << original.HistorySize()
+        << ", копия " << deepCopy.HistorySize() << " (оригинал не изменился)\n";
 
-    std::unique_ptr<BaseAsset> cloned = original.Clone();
+    Stock shallowCopy(original, Stock::ShareHistory{}); // поверхностная копия — история общая
+    shallowCopy.RecordPrice(310.0);
+    std::cout << "После shallowCopy.RecordPrice(): оригинал " << original.HistorySize()
+        << ", копия " << shallowCopy.HistorySize() << " (оригинал изменился)\n";
+    std::cout << "Владельцев общей истории (use_count): " << original.HistoryUseCount() << "\n";
+
+    std::unique_ptr<BaseAsset> cloned = original.Clone(); // виртуальный Clone() — глубокая копия
     std::cout << "Клон через Clone(): " << cloned->Describe() << "\n";
 
-    std::cout << "\n4. this: оператор присваивания\n";
+    std::cout << "\n4. this: присваивание, цепочка вызовов, передача объекта другому объекту\n";
     Stock a("A", "Company A", 100.0);
     Stock b("B", "Company B", 200.0);
     a = b;
     std::cout << "a после a = b: " << a.Describe() << "\n";
     a = a;
     std::cout << "a после a = a: " << a.Describe() << " (безопасно)\n";
+    a.SetPrice(110.0).SetPrice(120.0); // каждый SetPrice возвращает *this
+    std::cout << "a после цепочки SetPrice: " << a.Describe() << "\n";
+    PriceLogger logger;
+    a.ReportTo(logger); // внутри ReportTo объект передаёт себя (*this) журналу
 
     std::cout << "\n5. Работа со строками\n";
-    std::string fullTitle = "Apple Inc. (AAPL)";
-    std::cout << "Длина: " << fullTitle.length() << "\n";
-    std::cout << "Поиск 'Inc': " << fullTitle.find("Inc") << "\n";
-    std::cout << "Подстрока: " << fullTitle.substr(0, 5) << "\n";
+    const std::string label = apple.getTicker() + ": " + apple.GetTitle(); // конкатенация
+    std::cout << "Строка: " << label << "\n";
+    std::cout << "Длина: " << label.length() << "\n";
+    const std::size_t colon = label.find(':'); // поиск
+    std::cout << "Позиция ':' = " << colon << ", поиск 'Inc': " << label.find("Inc") << "\n";
+    std::cout << "Тикер из строки (substr): " << label.substr(0, colon) << "\n"; // подстрока
+    std::cout << "Сравнение: тикер == \"AAPL\": " << (apple.getTicker() == "AAPL")
+        << ", " << (apple.getTicker().compare("MSFT") < 0 ? "AAPL раньше MSFT" : "AAPL позже MSFT")
+        << "\n"; // сравнение
 
-    std::cout << "\n";
+    std::cout << "\nКонец демонстрации ЛР 4 (дальше уничтожаются локальные объекты):\n";
 }
 
 // ===============================================================

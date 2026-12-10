@@ -3,6 +3,8 @@
 #include <memory>
 #include <iostream>
 
+class PriceLogger;
+
 class BaseAsset {
 private:
     std::string m_title;
@@ -16,14 +18,15 @@ public:
     BaseAsset(const BaseAsset& other);
     BaseAsset(BaseAsset&& other) noexcept;
 
-    // Оператор присваивания (нужен для проверки this)
+    // Присваивание: копирующее и перемещающее (проверка this)
     BaseAsset& operator=(const BaseAsset& other);
+    BaseAsset& operator=(BaseAsset&& other) noexcept;
 
-    virtual ~BaseAsset(); // Виртуальный деструктор
+    virtual ~BaseAsset() noexcept; // Виртуальный деструктор
 
     virtual double GetDailyYield() const = 0;
 
-    // Клонирование
+    // Клонирование (глубокая копия, тип наследника сохраняется)
     virtual std::unique_ptr<BaseAsset> Clone() const = 0;
 
     virtual std::string Describe() const;
@@ -31,6 +34,9 @@ public:
     std::string GetTitle() const { return m_title; }
     double GetPrice() const { return m_price; }
 
-    // Для this
+    // this: возврат *this позволяет строить цепочки вызовов
     BaseAsset& SetPrice(double newPrice);
+
+    // this: передача текущего объекта другому объекту
+    void ReportTo(PriceLogger& logger) const;
 };

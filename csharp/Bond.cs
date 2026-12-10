@@ -18,8 +18,10 @@ public sealed class Bond : BaseAsset // sealed запрещает наследование
         CouponRate = other.CouponRate;
     }
 
+    public override BaseAsset Clone() => new Bond(this);
+
     public override double GetDailyYield() => CouponRate / 365.0;
 
-    // 8. Переопределение без вызова базового
+    // Переопределение без вызова базового метода
     public override string Describe() => $"Облигация: {Title}, купон: {CouponRate:F2}%";
 }

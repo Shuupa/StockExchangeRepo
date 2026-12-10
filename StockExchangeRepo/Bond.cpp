@@ -7,6 +7,10 @@ Bond::Bond(const std::string& title, double price, double couponRate)
     std::cout << "Bond(): " << title << "\n";
 }
 
+Bond::~Bond() noexcept {
+    std::cout << "~Bond(): " << GetTitle() << "\n";
+}
+
 double Bond::GetDailyYield() const { return m_couponRate / 365.0; }
 
 std::string Bond::Describe() const {
