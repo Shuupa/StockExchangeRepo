@@ -1,4 +1,4 @@
-#include "StockExchange.hpp"
+﻿#include "StockExchange.hpp"
 
 #include <iostream>
 #include <stdexcept>

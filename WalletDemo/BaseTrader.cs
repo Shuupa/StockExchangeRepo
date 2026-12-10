@@ -15,12 +15,12 @@ public abstract class BaseTrader
     protected BaseTrader(string name, Portfolio portfolio)
     {
         if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException("Trader name cannot be empty", nameof(name));
+            throw new ArgumentException("Имя трейдера не может быть пустым", nameof(name));
 
         Name = name;
         Portfolio = portfolio ?? throw new ArgumentNullException(nameof(portfolio));
         Id = ++_createdCount;
-        WriteLine($"BaseTrader constructor: {this.Name}");
+        WriteLine($"BaseTrader: конструктор, {this.Name}");
     }
 
     // конструктор копирования: глубокая копия
@@ -41,7 +41,7 @@ public abstract class BaseTrader
         return copy;
     }
 
-    public virtual string Describe() => $"Trader #{Id} {Name}";
+    public virtual string Describe() => $"Трейдер #{Id} {Name}";
 
     public string GetSurname()
     {
@@ -58,12 +58,12 @@ public abstract class BaseTrader
 
         if (ShouldBuy(stock.Price, forecastPrice))
         {
-            WriteLine($"{Name}: buying {stock.Ticker}");
+            WriteLine($"{Name}: покупает {stock.Ticker}");
             Portfolio.BuyStock(stock, quantity);
         }
         else
         {
-            WriteLine($"{Name}: not buying {stock.Ticker}");
+            WriteLine($"{Name}: не покупает {stock.Ticker}");
         }
     }
 
@@ -74,12 +74,12 @@ public abstract class BaseTrader
 
         if (forecastPrice < stock.Price)
         {
-            WriteLine($"{Name}: selling {stock.Ticker}");
+            WriteLine($"{Name}: продаёт {stock.Ticker}");
             Portfolio.SellStock(stock, quantity);
         }
         else
         {
-            WriteLine($"{Name}: not selling {stock.Ticker}");
+            WriteLine($"{Name}: не продаёт {stock.Ticker}");
         }
     }
 
@@ -94,6 +94,6 @@ public abstract class BaseTrader
     private static void CheckForecast(double forecastPrice)
     {
         if (double.IsNaN(forecastPrice) || double.IsInfinity(forecastPrice) || forecastPrice <= 0.0)
-            throw new ArgumentException("Forecast price must be positive", nameof(forecastPrice));
+            throw new ArgumentException("Прогнозная цена должна быть положительной", nameof(forecastPrice));
     }
 }

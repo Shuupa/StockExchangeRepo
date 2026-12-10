@@ -1,4 +1,4 @@
-#include "Bond.hpp"
+п»ї#include "Bond.hpp"
 #include <iostream>
 
 Bond::Bond(const std::string& title, double price, double couponRate)
@@ -14,7 +14,7 @@ Bond::~Bond() noexcept {
 double Bond::GetDailyYield() const { return m_couponRate / 365.0; }
 
 std::string Bond::Describe() const {
-    return "Облигация: " + GetTitle() + ", купон: " + std::to_string(m_couponRate) + "%";
+    return "РћР±Р»РёРіР°С†РёСЏ: " + GetTitle() + ", РєСѓРїРѕРЅ: " + std::to_string(m_couponRate) + "%";
 }
 
 std::unique_ptr<BaseAsset> Bond::Clone() const {

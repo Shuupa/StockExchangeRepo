@@ -7,18 +7,18 @@
 AggressiveTrader::AggressiveTrader()
     : BaseTrader()
 {
-    std::cout << "AggressiveTrader default constructor\n";
+    std::cout << "AggressiveTrader: конструктор по умолчанию\n";
 }
 
 AggressiveTrader::AggressiveTrader(const std::string& name, std::shared_ptr<Portfolio> portfolio)
     : BaseTrader(name, std::move(portfolio))
 {
-    std::cout << "AggressiveTrader constructor\n";
+    std::cout << "AggressiveTrader: конструктор\n";
 }
 
 AggressiveTrader::~AggressiveTrader()
 {
-    std::cout << "AggressiveTrader destructor\n";
+    std::cout << "AggressiveTrader: деструктор\n";
 }
 
 bool AggressiveTrader::ShouldBuy(double price, double forecastPrice) const
@@ -33,5 +33,5 @@ std::unique_ptr<BaseTrader> AggressiveTrader::Clone() const
 
 std::string AggressiveTrader::Describe() const
 {
-    return "Aggressive trader #" + std::to_string(GetId()) + ": " + GetName();
+    return "Агрессивный трейдер #" + std::to_string(GetId()) + ": " + GetName();
 }

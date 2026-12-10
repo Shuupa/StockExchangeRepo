@@ -1,4 +1,4 @@
-#include "Wallet.hpp"
+﻿#include "Wallet.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -7,22 +7,22 @@
 Wallet::Wallet()
     : balance(0.0)
 {
-    std::cout << "Wallet created: balance " << balance << '\n';
+    std::cout << "Кошелёк создан: баланс " << balance << '\n';
 }
 
 Wallet::Wallet(double balance)
     : balance(balance)
 {
     if (!std::isfinite(balance) || balance < 0.0) {
-        throw std::invalid_argument("Wallet balance cannot be negative");
+        throw std::invalid_argument("Баланс кошелька не может быть отрицательным");
     }
 
-    std::cout << "Wallet created: balance " << this->balance << '\n';
+    std::cout << "Кошелёк создан: баланс " << this->balance << '\n';
 }
 
 Wallet::~Wallet()
 {
-    std::cout << "Wallet destroyed: balance " << balance << '\n';
+    std::cout << "Кошелёк уничтожен: баланс " << balance << '\n';
 }
 
 double Wallet::getBalance() const
@@ -33,7 +33,7 @@ double Wallet::getBalance() const
 void Wallet::deposit(double amount)
 {
     if (!std::isfinite(amount) || amount <= 0.0) {
-        throw std::invalid_argument("Deposit amount must be positive");
+        throw std::invalid_argument("Сумма пополнения должна быть положительной");
     }
 
     balance += amount;
@@ -42,11 +42,11 @@ void Wallet::deposit(double amount)
 void Wallet::withdraw(double amount)
 {
     if (!std::isfinite(amount) || amount <= 0.0) {
-        throw std::invalid_argument("Withdraw amount must be positive");
+        throw std::invalid_argument("Сумма снятия должна быть положительной");
     }
 
     if (amount > balance) {
-        throw std::invalid_argument("Not enough money in the wallet");
+        throw std::invalid_argument("В кошельке недостаточно денег");
     }
 
     balance -= amount;
@@ -54,5 +54,5 @@ void Wallet::withdraw(double amount)
 
 void Wallet::printInfo() const
 {
-    std::cout << "Wallet balance: " << balance << '\n';
+    std::cout << "Баланс кошелька: " << balance << '\n';
 }

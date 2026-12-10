@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Stock.hpp"
 #include "Wallet.hpp"

@@ -11,7 +11,7 @@ namespace {
 void CheckForecast(double forecastPrice)
 {
     if (!std::isfinite(forecastPrice) || forecastPrice <= 0.0) {
-        throw std::invalid_argument("Forecast price must be positive");
+        throw std::invalid_argument("Прогнозная цена должна быть положительной");
     }
 }
 
@@ -25,33 +25,33 @@ std::shared_ptr<Portfolio> CopyPortfolio(const std::shared_ptr<Portfolio>& sourc
 int BaseTrader::createdCount = 0;
 
 BaseTrader::BaseTrader()
-    : BaseTrader("Unnamed Trader", std::make_shared<Portfolio>("Empty", 0.0))
+    : BaseTrader("Безымянный трейдер", std::make_shared<Portfolio>("Пустой", 0.0))
 {
-    std::cout << "BaseTrader default constructor\n";
+    std::cout << "BaseTrader: конструктор по умолчанию\n";
 }
 
 BaseTrader::BaseTrader(const std::string& name, std::shared_ptr<Portfolio> portfolio)
     : id(++createdCount), name(name), portfolio(std::move(portfolio))
 {
     if (this->name.empty()) {
-        throw std::invalid_argument("Trader name cannot be empty");
+        throw std::invalid_argument("Имя трейдера не может быть пустым");
     }
     if (!this->portfolio) {
-        throw std::invalid_argument("Trader needs a portfolio");
+        throw std::invalid_argument("Трейдеру нужен портфель");
     }
-    std::cout << "BaseTrader constructor: " << this->name << '\n';
+    std::cout << "BaseTrader: конструктор, " << this->name << '\n';
 }
 
 BaseTrader::BaseTrader(const BaseTrader& other)
     : id(++createdCount), name(other.name), portfolio(CopyPortfolio(other.portfolio))
 {
-    std::cout << "BaseTrader copy constructor: " << name << '\n';
+    std::cout << "BaseTrader: конструктор копирования, " << name << '\n';
 }
 
 BaseTrader::BaseTrader(BaseTrader&& other) noexcept
     : id(other.id), name(std::move(other.name)), portfolio(std::move(other.portfolio))
 {
-    std::cout << "BaseTrader move constructor: " << name << '\n';
+    std::cout << "BaseTrader: конструктор перемещения, " << name << '\n';
 }
 
 BaseTrader& BaseTrader::operator=(const BaseTrader& other)
@@ -75,12 +75,12 @@ BaseTrader& BaseTrader::operator=(BaseTrader&& other) noexcept
 
 BaseTrader::~BaseTrader()
 {
-    std::cout << "BaseTrader destructor: " << name << '\n';
+    std::cout << "BaseTrader: деструктор, " << name << '\n';
 }
 
 std::string BaseTrader::Describe() const
 {
-    return "Trader #" + std::to_string(id) + " " + name;
+    return "Трейдер #" + std::to_string(id) + " " + name;
 }
 
 void BaseTrader::BuyIfGrowth(const Stock& stock, double forecastPrice, int quantity)
@@ -88,11 +88,11 @@ void BaseTrader::BuyIfGrowth(const Stock& stock, double forecastPrice, int quant
     CheckForecast(forecastPrice);
 
     if (ShouldBuy(stock.getPrice(), forecastPrice)) {
-        std::cout << name << ": buying " << stock.getTicker() << '\n';
+        std::cout << name << ": покупает " << stock.getTicker() << '\n';
         portfolio->buyStock(stock, quantity);
     }
     else {
-        std::cout << name << ": not buying " << stock.getTicker() << '\n';
+        std::cout << name << ": не покупает " << stock.getTicker() << '\n';
     }
 }
 
@@ -101,18 +101,18 @@ void BaseTrader::SellIfDrop(const Stock& stock, double forecastPrice, int quanti
     CheckForecast(forecastPrice);
 
     if (forecastPrice < stock.getPrice()) {
-        std::cout << name << ": selling " << stock.getTicker() << '\n';
+        std::cout << name << ": продаёт " << stock.getTicker() << '\n';
         portfolio->sellStock(stock, quantity);
     }
     else {
-        std::cout << name << ": not selling " << stock.getTicker() << '\n';
+        std::cout << name << ": не продаёт " << stock.getTicker() << '\n';
     }
 }
 
 void BaseTrader::Rename(const std::string& newName)
 {
     if (newName.empty()) {
-        throw std::invalid_argument("Trader name cannot be empty");
+        throw std::invalid_argument("Имя трейдера не может быть пустым");
     }
     name = newName;
 }

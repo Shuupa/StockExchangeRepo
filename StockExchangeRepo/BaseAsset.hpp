@@ -1,4 +1,4 @@
-#pragma once
+п»ї#pragma once
 #include <string>
 #include <memory>
 #include <iostream>
@@ -18,15 +18,15 @@ public:
     BaseAsset(const BaseAsset& other);
     BaseAsset(BaseAsset&& other) noexcept;
 
-    // Присваивание: копирующее и перемещающее (проверка this)
+    // РџСЂРёСЃРІР°РёРІР°РЅРёРµ: РєРѕРїРёСЂСѓСЋС‰РµРµ Рё РїРµСЂРµРјРµС‰Р°СЋС‰РµРµ (РїСЂРѕРІРµСЂРєР° this)
     BaseAsset& operator=(const BaseAsset& other);
     BaseAsset& operator=(BaseAsset&& other) noexcept;
 
-    virtual ~BaseAsset() noexcept; // Виртуальный деструктор
+    virtual ~BaseAsset() noexcept; // Р’РёСЂС‚СѓР°Р»СЊРЅС‹Р№ РґРµСЃС‚СЂСѓРєС‚РѕСЂ
 
     virtual double GetDailyYield() const = 0;
 
-    // Клонирование (глубокая копия, тип наследника сохраняется)
+    // РљР»РѕРЅРёСЂРѕРІР°РЅРёРµ (РіР»СѓР±РѕРєР°СЏ РєРѕРїРёСЏ, С‚РёРї РЅР°СЃР»РµРґРЅРёРєР° СЃРѕС…СЂР°РЅСЏРµС‚СЃСЏ)
     virtual std::unique_ptr<BaseAsset> Clone() const = 0;
 
     virtual std::string Describe() const;
@@ -34,9 +34,9 @@ public:
     std::string GetTitle() const { return m_title; }
     double GetPrice() const { return m_price; }
 
-    // this: возврат *this позволяет строить цепочки вызовов
+    // this: РІРѕР·РІСЂР°С‚ *this РїРѕР·РІРѕР»СЏРµС‚ СЃС‚СЂРѕРёС‚СЊ С†РµРїРѕС‡РєРё РІС‹Р·РѕРІРѕРІ
     BaseAsset& SetPrice(double newPrice);
 
-    // this: передача текущего объекта другому объекту
+    // this: РїРµСЂРµРґР°С‡Р° С‚РµРєСѓС‰РµРіРѕ РѕР±СЉРµРєС‚Р° РґСЂСѓРіРѕРјСѓ РѕР±СЉРµРєС‚Сѓ
     void ReportTo(PriceLogger& logger) const;
 };

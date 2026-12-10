@@ -11,7 +11,7 @@ public static class Program
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static WeakReference<Portfolio> CreateGarbagePortfolio()
     {
-        var temp = new Portfolio("Abandoned", 100.0);
+        var temp = new Portfolio("Брошенный", 100.0);
         return new WeakReference<Portfolio>(temp);
     }
 
@@ -44,14 +44,14 @@ public static class Program
 
         Console.WriteLine("\n3. Композиция и агрегация");
         {
-            var temporary = new Portfolio("Temporary", 1000.0); // Wallet создается внутри
+            var temporary = new Portfolio("Временный", 1000.0); // Wallet создается внутри
             temporary.BuyStock(microsoft, 2);
             Console.WriteLine(temporary);
         }
         Console.WriteLine("Вышли из блока: в C++ здесь сработали бы деструкторы, в C# момент уничтожения неизвестен.");
 
-        var main = new Portfolio("Main", 2000.0); // портфель создан снаружи
-        var trader = new AggressiveTrader("Alex", main);    // и передан трейдеру готовым
+        var main = new Portfolio("Основной", 2000.0); // портфель создан снаружи
+        var trader = new AggressiveTrader("Алексей", main);    // и передан трейдеру готовым
         Console.WriteLine(trader);
         trader.BuyIfGrowth(microsoft, 440.0, 3);
         trader.SellIfDrop(microsoft, 380.0, 1);
@@ -61,7 +61,7 @@ public static class Program
         Console.WriteLine(main);
 
         Console.WriteLine("\n4. Освобождение ресурса без деструктора (IDisposable + using)");
-        var journal = new TradeJournal("Main");
+        var journal = new TradeJournal("Основной");
         using (journal)
         {
             journal.Write("куплено 3 x MSFT");

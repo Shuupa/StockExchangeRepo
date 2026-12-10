@@ -8,7 +8,7 @@ public class CautiousTrader : BaseTrader
         : base(name, portfolio)
     {
         if (minGrowth < 0.0)
-            throw new ArgumentException("Minimal growth cannot be negative", nameof(minGrowth));
+            throw new ArgumentException("Минимальный рост не может быть отрицательным", nameof(minGrowth));
 
         _minGrowth = minGrowth;
     }
@@ -25,5 +25,5 @@ public class CautiousTrader : BaseTrader
     public override BaseTrader DeepCopy() => new CautiousTrader(this);
 
     // с вызовом метода базового класса
-    public override string Describe() => $"{base.Describe()} [cautious, min growth {_minGrowth}]";
+    public override string Describe() => $"{base.Describe()} [осторожный, минимальный рост {_minGrowth}]";
 }

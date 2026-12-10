@@ -1,8 +1,8 @@
-#include "Stock.hpp"
+п»ї#include "Stock.hpp"
 #include <iostream>
 #include <stdexcept>
 
-int Stock::m_count = 0; // Инициализация статического поля
+int Stock::m_count = 0; // РРЅРёС†РёР°Р»РёР·Р°С†РёСЏ СЃС‚Р°С‚РёС‡РµСЃРєРѕРіРѕ РїРѕР»СЏ
 
 Stock::Stock(const std::string& ticker, const std::string& title, double price)
     : BaseAsset(title, price), m_ticker(ticker), m_history(std::make_shared<PriceHistory>())
@@ -19,10 +19,10 @@ Stock::Stock(const std::string& ticker, double price)
 
 Stock::Stock()
     : Stock("N/A", "Unknown", 1.0) {
-    std::cout << "Stock() [по умолчанию]\n";
+    std::cout << "Stock() [РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ]\n";
 }
 
-// Глубокая копия: копия получает собственный экземпляр истории
+// Р“Р»СѓР±РѕРєР°СЏ РєРѕРїРёСЏ: РєРѕРїРёСЏ РїРѕР»СѓС‡Р°РµС‚ СЃРѕР±СЃС‚РІРµРЅРЅС‹Р№ СЌРєР·РµРјРїР»СЏСЂ РёСЃС‚РѕСЂРёРё
 Stock::Stock(const Stock& other)
     : BaseAsset(other), m_ticker(other.m_ticker),
     m_history(other.m_history ? std::make_shared<PriceHistory>(*other.m_history) : nullptr)
@@ -31,7 +31,7 @@ Stock::Stock(const Stock& other)
     std::cout << "Stock(const Stock&): " << m_ticker << "\n";
 }
 
-// Поверхностная копия: копия делит историю с оригиналом
+// РџРѕРІРµСЂС…РЅРѕСЃС‚РЅР°СЏ РєРѕРїРёСЏ: РєРѕРїРёСЏ РґРµР»РёС‚ РёСЃС‚РѕСЂРёСЋ СЃ РѕСЂРёРіРёРЅР°Р»РѕРј
 Stock::Stock(const Stock& other, ShareHistory)
     : BaseAsset(other), m_ticker(other.m_ticker), m_history(other.m_history)
 {
@@ -49,7 +49,7 @@ Stock::Stock(Stock&& other) noexcept
 
 Stock& Stock::operator=(const Stock& other) {
     if (this == &other) {
-        std::cout << "Stock::operator=: самоприсваивание, пропуск\n";
+        std::cout << "Stock::operator=: СЃР°РјРѕРїСЂРёСЃРІР°РёРІР°РЅРёРµ, РїСЂРѕРїСѓСЃРє\n";
         return *this;
     }
     BaseAsset::operator=(other);
@@ -70,7 +70,7 @@ Stock& Stock::operator=(Stock&& other) noexcept {
 
 Stock::~Stock() noexcept {
     m_count--;
-    std::cout << "~Stock(): " << (m_ticker.empty() ? std::string("(перемещён)") : m_ticker) << "\n";
+    std::cout << "~Stock(): " << (m_ticker.empty() ? std::string("(РїРµСЂРµРјРµС‰С‘РЅ)") : m_ticker) << "\n";
 }
 
 int Stock::GetStockCount() { return m_count; }
@@ -78,7 +78,7 @@ int Stock::GetStockCount() { return m_count; }
 double Stock::GetDailyYield() const { return 2.0; }
 
 std::string Stock::Describe() const {
-    return BaseAsset::Describe() + " [Тикер: " + m_ticker + "]";
+    return BaseAsset::Describe() + " [РўРёРєРµСЂ: " + m_ticker + "]";
 }
 
 std::unique_ptr<BaseAsset> Stock::Clone() const {

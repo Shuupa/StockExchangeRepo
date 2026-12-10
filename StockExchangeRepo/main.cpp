@@ -14,7 +14,9 @@
 #include <memory>
 #include <string>
 #include <utility>
-#include <clocale>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 // ===============================================================
 // ДЕМОНСТРАЦИЯ ДЛЯ ЛР 4 (Наследование)
@@ -192,7 +194,7 @@ void topUp(Wallet& target, double amount)
 
 void runMyPart()
 {
-    std::cout << "=== 1. Object, reference and observer ===\n";
+    std::cout << "=== 1. Объект, ссылка и наблюдатель ===\n";
 
     auto wallet = std::make_shared<Wallet>(500.0);
 
@@ -203,11 +205,11 @@ void runMyPart()
     topUp(*wallet, 100.0);
 
     if (auto locked = walletObserver.lock()) {
-        std::cout << "Observer sees the wallet: ";
+        std::cout << "Наблюдатель видит кошелёк: ";
         locked->printInfo();
     }
 
-    std::cout << "\n=== 2. Stock and forecast (Shuupa's classes) ===\n";
+    std::cout << "\n=== 2. Акция и прогноз (классы Shuupa) ===\n";
 
     auto microsoftPtr = std::make_shared<Stock>("MSFT", 400.0);
     Stock& microsoft = *microsoftPtr;
@@ -216,24 +218,24 @@ void runMyPart()
     const double forecast = model.predictPrice(10.0);
     model.printForecast(10.0);
 
-    std::cout << "\n=== 3. Composition: Portfolio owns Wallet ===\n";
+    std::cout << "\n=== 3. Композиция: портфель владеет кошельком ===\n";
 
     {
-        Portfolio temporaryPortfolio("Temporary", 1000.0);
+        Portfolio temporaryPortfolio("Временный", 1000.0);
         temporaryPortfolio.buyStock(microsoft, 2);
         temporaryPortfolio.printInfo();
 
-        std::cout << "Leaving portfolio scope...\n";
+        std::cout << "Выходим из области портфеля...\n";
     }
 
-    std::cout << "\n=== 4. Aggregation: Trader uses Portfolio (shared_ptr) ===\n";
+    std::cout << "\n=== 4. Агрегация: трейдер использует портфель (shared_ptr) ===\n";
 
-    auto mainPortfolio = std::make_shared<Portfolio>("Main", 2000.0);
-    std::cout << "Portfolio owners: " << mainPortfolio.use_count() << '\n'; // 1
+    auto mainPortfolio = std::make_shared<Portfolio>("Основной", 2000.0);
+    std::cout << "Владельцев портфеля: " << mainPortfolio.use_count() << '\n'; // 1
 
     {
-        AggressiveTrader trader("Alex", mainPortfolio); // трейдер копирует shared_ptr
-        std::cout << "Portfolio owners with trader: "
+        AggressiveTrader trader("Алексей", mainPortfolio); // трейдер копирует shared_ptr
+        std::cout << "Владельцев вместе с трейдером: "
             << mainPortfolio.use_count() << '\n'; // 2
         std::cout << trader.Describe() << '\n';
 
@@ -241,65 +243,65 @@ void runMyPart()
         trader.SellIfDrop(microsoft, 380.0, 1);
         trader.SellIfDrop(microsoft, 450.0, 1);
 
-        std::cout << "Leaving trader scope...\n";
+        std::cout << "Выходим из области трейдера...\n";
     }
 
-    std::cout << "Portfolio owners after trader destruction: "
+    std::cout << "Владельцев после уничтожения трейдера: "
         << mainPortfolio.use_count() << '\n'; // 1
-    std::cout << "Portfolio still exists after trader destruction:\n";
+    std::cout << "Портфель жив после уничтожения трейдера:\n";
     mainPortfolio->printInfo();
 
-    std::cout << "\n=== 5. Validation rules ===\n";
+    std::cout << "\n=== 5. Проверка правил ===\n";
 
     try {
         mainPortfolio->buyStock(microsoft, 1000);
     }
     catch (const std::invalid_argument& error) {
-        std::cout << "Buy validation error: " << error.what() << '\n';
+        std::cout << "Ошибка покупки: " << error.what() << '\n';
     }
 
     try {
         mainPortfolio->sellStock(microsoft, 50);
     }
     catch (const std::invalid_argument& error) {
-        std::cout << "Sell validation error: " << error.what() << '\n';
+        std::cout << "Ошибка продажи: " << error.what() << '\n';
     }
 
     try {
         wallet->withdraw(10000.0);
     }
     catch (const std::invalid_argument& error) {
-        std::cout << "Wallet validation error: " << error.what() << '\n';
+        std::cout << "Ошибка кошелька: " << error.what() << '\n';
     }
 
     try {
-        AggressiveTrader brokenTrader("Nobody", nullptr);
+        AggressiveTrader brokenTrader("Никто", nullptr);
     }
     catch (const std::invalid_argument& error) {
-        std::cout << "Trader validation error: " << error.what() << '\n';
+        std::cout << "Ошибка трейдера: " << error.what() << '\n';
     }
 
-    std::cout << "\n=== 6. unique_ptr: dynamic object, ownership transfer ===\n";
+    std::cout << "\n=== 6. unique_ptr: динамический объект, передача владения ===\n";
 
     {
         auto dynamicWallet = std::make_unique<Wallet>(250.0);
         dynamicWallet->printInfo();
 
-        std::cout << "Leaving block...\n";
+        std::cout << "Выходим из блока...\n";
         // dynamicWallet уничтожится сам, delete не нужен
     }
-    std::cout << "Wallet destroyed on leaving the block\n";
+    std::cout << "Кошелёк уничтожен при выходе из блока\n";
 
     auto firstOwner = std::make_unique<Wallet>(300.0);
     auto secondOwner = std::move(firstOwner); // владение передано
     if (!firstOwner) {
-        std::cout << "firstOwner is empty after std::move\n";
+        std::cout << "firstOwner пуст после std::move\n";
     }
     secondOwner->printInfo();
     secondOwner.reset(); // последний (единственный) владелец уходит
-    std::cout << "Wallet destroyed after reset\n";
+    std::cout << "Кошелёк уничтожен после reset\n";
 
-    std::cout << "\n=== 7. unique_ptr: dynamic array ===\n";
+    std::cout << "\n=== 7. unique_ptr: динамический массив ===\n";
 
     {
         auto walletArray = std::make_unique<Wallet[]>(2);
@@ -311,10 +313,10 @@ void runMyPart()
             walletArray[i].printInfo();
         }
 
-        std::cout << "Leaving block...\n";
+        std::cout << "Выходим из блока...\n";
     }
 
-    std::cout << "\n=== 8. unique_ptr: array of dynamic objects ===\n";
+    std::cout << "\n=== 8. unique_ptr: массив динамических объектов ===\n";
 
     {
         std::unique_ptr<Wallet> walletShelf[2];
@@ -325,46 +327,48 @@ void runMyPart()
             walletShelf[i]->printInfo();
         }
 
-        std::cout << "Leaving block...\n";
+        std::cout << "Выходим из блока...\n";
     }
 
-    std::cout << "\n=== 9. shared_ptr: several owners ===\n";
+    std::cout << "\n=== 9. shared_ptr: несколько владельцев ===\n";
 
-    auto sharedPortfolio = std::make_shared<Portfolio>("Shared", 1500.0);
+    auto sharedPortfolio = std::make_shared<Portfolio>("Общий", 1500.0);
     std::cout << "use_count: " << sharedPortfolio.use_count() << '\n'; // 1
     {
         auto portfolioCopy = sharedPortfolio; // копия: владельцев 2
-        std::cout << "use_count after copy: "
+        std::cout << "use_count после копии: "
             << sharedPortfolio.use_count() << '\n'; // 2
     }
-    std::cout << "use_count after scope: "
+    std::cout << "use_count после блока: "
         << sharedPortfolio.use_count() << '\n'; // 1
 
-    std::cout << "\n=== 10. weak_ptr: observer ===\n";
+    std::cout << "\n=== 10. weak_ptr: наблюдатель ===\n";
 
     std::weak_ptr<Portfolio> portfolioObserver = sharedPortfolio;
-    std::cout << "weak expired? " << portfolioObserver.expired() << '\n'; // 0
+    std::cout << "weak истёк? " << portfolioObserver.expired() << '\n'; // 0
     if (auto locked = portfolioObserver.lock()) {
-        std::cout << "Still alive:\n";
+        std::cout << "Объект жив:\n";
         locked->printInfo();
     }
 
     sharedPortfolio.reset(); // последний владелец уходит, Portfolio уничтожается
-    std::cout << "After reset, weak expired? "
+    std::cout << "После reset weak истёк? "
         << portfolioObserver.expired() << '\n'; // 1
     if (auto locked = portfolioObserver.lock()) {
-        std::cout << "Still alive\n";
+        std::cout << "Объект жив\n";
     }
     else {
-        std::cout << "Object is destroyed\n";
+        std::cout << "Объект уничтожен\n";
     }
 
-    std::cout << "\nEnd of part 2 (remaining objects are destroyed below)\n";
+    std::cout << "\nКонец части 2 (остальные объекты уничтожаются ниже)\n";
 }
 
 int main()
 {
-    setlocale(LC_ALL, "Russian");
+    #ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8); // исходники и вывод в UTF-8
+#endif
 
     runLab4Demo();
 

@@ -7,21 +7,21 @@
 CautiousTrader::CautiousTrader()
     : BaseTrader()
 {
-    std::cout << "CautiousTrader default constructor\n";
+    std::cout << "CautiousTrader: конструктор по умолчанию\n";
 }
 
 CautiousTrader::CautiousTrader(const std::string& name, std::shared_ptr<Portfolio> portfolio, double minGrowth)
     : BaseTrader(name, std::move(portfolio)), minGrowth(minGrowth)
 {
     if (minGrowth < 0.0) {
-        throw std::invalid_argument("Minimal growth cannot be negative");
+        throw std::invalid_argument("Минимальный рост не может быть отрицательным");
     }
-    std::cout << "CautiousTrader constructor\n";
+    std::cout << "CautiousTrader: конструктор\n";
 }
 
 CautiousTrader::~CautiousTrader()
 {
-    std::cout << "CautiousTrader destructor\n";
+    std::cout << "CautiousTrader: деструктор\n";
 }
 
 bool CautiousTrader::ShouldBuy(double price, double forecastPrice) const
@@ -36,5 +36,5 @@ std::unique_ptr<BaseTrader> CautiousTrader::Clone() const
 
 std::string CautiousTrader::Describe() const
 {
-    return BaseTrader::Describe() + " [cautious, min growth " + std::to_string(minGrowth) + "]";
+    return BaseTrader::Describe() + " [осторожный, минимальный рост " + std::to_string(minGrowth) + "]";
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace StockExchangeCSharp;
 
@@ -9,17 +9,17 @@ public sealed class Wallet
     public Wallet(double balance = 0.0)
     {
         if (double.IsNaN(balance) || double.IsInfinity(balance) || balance < 0.0)
-            throw new ArgumentException("Wallet balance cannot be negative", nameof(balance));
+            throw new ArgumentException("Баланс кошелька не может быть отрицательным", nameof(balance));
 
         Balance = balance;
 
-        Console.WriteLine($"Wallet created: balance {Balance}");
+        Console.WriteLine($"Кошелёк создан: баланс {Balance}");
     }
 
     public void Deposit(double amount)
     {
         if (double.IsNaN(amount) || double.IsInfinity(amount) || amount <= 0.0)
-            throw new ArgumentException("Deposit amount must be positive", nameof(amount));
+            throw new ArgumentException("Сумма пополнения должна быть положительной", nameof(amount));
 
         Balance += amount;
     }
@@ -27,13 +27,13 @@ public sealed class Wallet
     public void Withdraw(double amount)
     {
         if (double.IsNaN(amount) || double.IsInfinity(amount) || amount <= 0.0)
-            throw new ArgumentException("Withdraw amount must be positive", nameof(amount));
+            throw new ArgumentException("Сумма снятия должна быть положительной", nameof(amount));
 
         if (amount > Balance)
-            throw new ArgumentException("Not enough money in the wallet", nameof(amount));
+            throw new ArgumentException("В кошельке недостаточно денег", nameof(amount));
 
         Balance -= amount;
     }
 
-    public override string ToString() => $"Wallet balance: {Balance}";
+    public override string ToString() => $"Баланс кошелька: {Balance}";
 }

@@ -1,4 +1,4 @@
-#include "BaseAsset.hpp"
+ï»¿#include "BaseAsset.hpp"
 #include "PriceLogger.hpp"
 #include <cmath>
 #include <iostream>
@@ -26,12 +26,12 @@ BaseAsset::BaseAsset(BaseAsset&& other) noexcept
 
 BaseAsset& BaseAsset::operator=(const BaseAsset& other) {
     if (this == &other) {
-        std::cout << "BaseAsset::operator=: ñàìîïðèñâàèâàíèå, ïðîïóñê\n";
-        return *this; // Çàùèòà îò ñàìîïðèñâàèâàíèÿ (this)
+        std::cout << "BaseAsset::operator=: ÑÐ°Ð¼Ð¾Ð¿Ñ€Ð¸ÑÐ²Ð°Ð¸Ð²Ð°Ð½Ð¸Ðµ, Ð¿Ñ€Ð¾Ð¿ÑƒÑÐº\n";
+        return *this; // Ð—Ð°Ñ‰Ð¸Ñ‚Ð° Ð¾Ñ‚ ÑÐ°Ð¼Ð¾Ð¿Ñ€Ð¸ÑÐ²Ð°Ð¸Ð²Ð°Ð½Ð¸Ñ (this)
     }
     m_title = other.m_title;
     m_price = other.m_price;
-    return *this; // Âîçâðàò *this
+    return *this; // Ð’Ð¾Ð·Ð²Ñ€Ð°Ñ‚ *this
 }
 
 BaseAsset& BaseAsset::operator=(BaseAsset&& other) noexcept {
@@ -44,15 +44,15 @@ BaseAsset& BaseAsset::operator=(BaseAsset&& other) noexcept {
 }
 
 BaseAsset::~BaseAsset() noexcept {
-    std::cout << "~BaseAsset(): " << (m_title.empty() ? std::string("(ïåðåìåù¸í)") : m_title) << "\n";
+    std::cout << "~BaseAsset(): " << (m_title.empty() ? std::string("(Ð¿ÐµÑ€ÐµÐ¼ÐµÑ‰Ñ‘Ð½)") : m_title) << "\n";
 }
 
 std::string BaseAsset::Header() const {
-    return m_title + " (öåíà: " + std::to_string(m_price) + ")";
+    return m_title + " (Ñ†ÐµÐ½Ð°: " + std::to_string(m_price) + ")";
 }
 
 std::string BaseAsset::Describe() const {
-    return Header() + ", äîõîäíîñòü: " + std::to_string(GetDailyYield()) + "%";
+    return Header() + ", Ð´Ð¾Ñ…Ð¾Ð´Ð½Ð¾ÑÑ‚ÑŒ: " + std::to_string(GetDailyYield()) + "%";
 }
 
 BaseAsset& BaseAsset::SetPrice(double newPrice) {
@@ -62,5 +62,5 @@ BaseAsset& BaseAsset::SetPrice(double newPrice) {
 }
 
 void BaseAsset::ReportTo(PriceLogger& logger) const {
-    logger.Log(*this); // this ïåðåäà¸òñÿ äðóãîìó îáúåêòó
+    logger.Log(*this); // this Ð¿ÐµÑ€ÐµÐ´Ð°Ñ‘Ñ‚ÑÑ Ð´Ñ€ÑƒÐ³Ð¾Ð¼Ñƒ Ð¾Ð±ÑŠÐµÐºÑ‚Ñƒ
 }
