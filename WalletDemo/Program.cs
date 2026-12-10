@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Runtime.CompilerServices;
 
 namespace StockExchangeCSharp;
@@ -51,12 +51,12 @@ public static class Program
         Console.WriteLine("Вышли из блока: в C++ здесь сработали бы деструкторы, в C# момент уничтожения неизвестен.");
 
         var main = new Portfolio("Main", 2000.0); // портфель создан снаружи
-        var trader = new Trader("Alex", main);    // и передан трейдеру готовым
+        var trader = new AggressiveTrader("Alex", main);    // и передан трейдеру готовым
         Console.WriteLine(trader);
         trader.BuyIfGrowth(microsoft, 440.0, 3);
         trader.SellIfDrop(microsoft, 380.0, 1);
         trader.SellIfDrop(microsoft, 450.0, 1);
-        trader = null; // трейдер больше не нужен, но портфель по-прежнему доступен
+        trader = null!; // трейдер больше не нужен, но портфель по-прежнему доступен
         Console.WriteLine("Портфель жив после того, как трейдер больше не используется:");
         Console.WriteLine(main);
 
@@ -91,5 +91,7 @@ public static class Program
 
         Console.WriteLine($"После GC.Collect(). Объект жив? {IsAlive(weak)}");
         Console.WriteLine("В C++ деструктор Portfolio вызывался бы сразу при выходе из блока.");
+
+        TraderDemo.Run();
     }
 }

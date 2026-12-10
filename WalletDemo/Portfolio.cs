@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -20,6 +20,14 @@ public sealed class Portfolio
         _wallet = new Wallet(startBalance);
 
         Console.WriteLine($"Portfolio created: {Name}");
+    }
+
+    // конструктор копирования: свой кошелек и свой словарь акций
+    public Portfolio(Portfolio other)
+    {
+        Name = other.Name;
+        _wallet = new Wallet(other._wallet.Balance);
+        _shares = new SortedDictionary<string, int>(other._shares);
     }
 
     public int GetShares(string ticker) =>
