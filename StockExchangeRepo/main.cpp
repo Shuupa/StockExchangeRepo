@@ -68,18 +68,24 @@ void runLab4Demo()
 // ===============================================================
 // PART 1. Shuupa's classes
 // ===============================================================
+
+// Функция акцией не владеет и нигде её не сохраняет: ссылка в параметре допустима.
+void showStock(const Stock& stock)
+{
+    stock.printInfo();
+}
+
 void runFriendPart()
 {
-    std::cout << "1. Ordinary object, reference and pointer\n";
-    Stock apple("AAPL", 230.0);
-    Stock& stockReference = apple;
-    Stock* stockPointer = &apple;
-    stockReference.printInfo();
-    stockPointer->printInfo();
+    std::cout << "1. Object created by make_shared, passed to a function by reference\n";
+    auto apple = std::make_shared<Stock>("AAPL", 230.0);
+    showStock(*apple);
+    std::cout << "use_count: " << apple.use_count() << '\n';
 
-    std::cout << "\n2. Aggregation\n";
+    std::cout << "\n2. Aggregation: ForecastModel observes Stock through weak_ptr\n";
     ForecastModel independentModel(apple);
     independentModel.printForecast(5.0);
+    std::cout << "use_count after model creation: " << apple.use_count() << " (weak_ptr does not own)\n";
 
     std::cout << "\n3. Composition and object lifetime\n";
     {
@@ -89,10 +95,10 @@ void runFriendPart()
         std::cout << "Leaving exchange scope...\n";
     }
     std::cout << "Stock still exists after exchange destruction:\n";
-    apple.printInfo();
+    apple->printInfo();
 
     std::cout << "\n4. Validation rules\n";
-    try { apple.setPrice(-10.0); }
+    try { apple->setPrice(-10.0); }
     catch (const std::invalid_argument& error) { std::cout << "Price validation error: " << error.what() << '\n'; }
     try { independentModel.printForecast(-100.0); }
     catch (const std::invalid_argument& error) { std::cout << "Forecast validation error: " << error.what() << '\n'; }
@@ -132,10 +138,12 @@ void runFriendPart()
 
     std::cout << "\n9. weak_ptr: observer\n";
     std::weak_ptr<Stock> weakWatcher = first;
+    ForecastModel observer(first); // модель внутри хранит weak_ptr
     std::cout << "weak expired? " << weakWatcher.expired() << '\n';
     if (auto locked = weakWatcher.lock()) {
         std::cout << "Still alive: "; locked->printInfo();
     }
+    observer.printForecast(10.0);
     first.reset();
     std::cout << "After reset, weak expired? " << weakWatcher.expired() << '\n';
     if (auto locked = weakWatcher.lock()) {
@@ -144,6 +152,8 @@ void runFriendPart()
     else {
         std::cout << "Object is destroyed\n";
     }
+    try { observer.printForecast(10.0); }
+    catch (const std::runtime_error& error) { std::cout << "Forecast error: " << error.what() << '\n'; }
     std::cout << "End of part 1\n";
 }
 
@@ -161,7 +171,7 @@ void runMyPart()
     walletPointer->printInfo();
 
     std::cout << "\n2. Stock and forecast\n";
-    Stock microsoft("MSFT", 400.0);
+    auto microsoft = std::make_shared<Stock>("MSFT", 400.0);
     ForecastModel model(microsoft);
     const double forecast = model.predictPrice(10.0);
     model.printForecast(10.0);
@@ -169,7 +179,7 @@ void runMyPart()
     std::cout << "\n3. Composition: Portfolio owns Wallet\n";
     {
         Portfolio temporaryPortfolio("Temporary", 1000.0);
-        temporaryPortfolio.buyStock(microsoft, 2);
+        temporaryPortfolio.buyStock(*microsoft, 2);
         temporaryPortfolio.printInfo();
         std::cout << "Leaving portfolio scope...\n";
     }
@@ -179,18 +189,18 @@ void runMyPart()
     {
         Trader trader("Alex", mainPortfolio);
         trader.printInfo();
-        trader.buyIfGrowth(microsoft, forecast, 3);
-        trader.sellIfDrop(microsoft, 380.0, 1);
-        trader.sellIfDrop(microsoft, 450.0, 1);
+        trader.buyIfGrowth(*microsoft, forecast, 3);
+        trader.sellIfDrop(*microsoft, 380.0, 1);
+        trader.sellIfDrop(*microsoft, 450.0, 1);
         std::cout << "Leaving trader scope...\n";
     }
     std::cout << "Portfolio still exists after trader destruction:\n";
     mainPortfolio.printInfo();
 
     std::cout << "\n5. Validation rules\n";
-    try { mainPortfolio.buyStock(microsoft, 1000); }
+    try { mainPortfolio.buyStock(*microsoft, 1000); }
     catch (const std::invalid_argument& error) { std::cout << "Buy validation error: " << error.what() << '\n'; }
-    try { mainPortfolio.sellStock(microsoft, 50); }
+    try { mainPortfolio.sellStock(*microsoft, 50); }
     catch (const std::invalid_argument& error) { std::cout << "Sell validation error: " << error.what() << '\n'; }
     try { wallet.withdraw(10000.0); }
     catch (const std::invalid_argument& error) { std::cout << "Wallet validation error: " << error.what() << '\n'; }

@@ -2,12 +2,18 @@
 
 #include "Stock.hpp"
 
+#include <memory>
+#include <string>
+
 class ForecastModel {
 private:
-    const Stock& stock;
+    // Модель только наблюдает за акцией: владеет ей тот, кто её создал.
+    std::weak_ptr<Stock> stock;
+    // Копия тикера: нужна в деструкторе, когда акции может уже не быть.
+    std::string ticker;
 
 public:
-    explicit ForecastModel(const Stock& stock);
+    explicit ForecastModel(const std::shared_ptr<Stock>& source);
     ~ForecastModel();
 
     double predictPrice(double changePercent) const;

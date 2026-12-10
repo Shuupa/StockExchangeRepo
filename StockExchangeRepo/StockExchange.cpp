@@ -5,7 +5,7 @@
 
 StockExchange::StockExchange(
     const std::string& name,
-    const Stock& stock
+    const std::shared_ptr<Stock>& stock
 )
     : name(name), model(stock)
 {

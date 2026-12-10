@@ -2,6 +2,7 @@
 
 #include "ForecastModel.hpp"
 
+#include <memory>
 #include <string>
 
 class StockExchange {
@@ -10,7 +11,7 @@ private:
     ForecastModel model;
 
 public:
-    StockExchange(const std::string& name, const Stock& stock);
+    StockExchange(const std::string& name, const std::shared_ptr<Stock>& stock);
     ~StockExchange();
 
     void showForecast(double changePercent) const;
