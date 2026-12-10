@@ -3,17 +3,19 @@
 #include <iostream>
 #include <stdexcept>
 
-ForecastModel::ForecastModel(const Stock& stock)
-    : stock(stock)
+ForecastModel::ForecastModel(const std::shared_ptr<Stock>& source)
+    : stock(source), ticker(source ? source->getTicker() : "")
 {
-    std::cout << "ForecastModel created for "
-        << stock.getTicker() << '\n';
+    if (!source) {
+        throw std::invalid_argument("Stock must not be null");
+    }
+
+    std::cout << "ForecastModel created for " << ticker << '\n';
 }
 
 ForecastModel::~ForecastModel()
 {
-    std::cout << "ForecastModel destroyed for "
-        << stock.getTicker() << '\n';
+    std::cout << "ForecastModel destroyed for " << ticker << '\n';
 }
 
 double ForecastModel::predictPrice(double changePercent) const
@@ -26,12 +28,21 @@ double ForecastModel::predictPrice(double changePercent) const
         );
     }
 
-    return stock.getPrice() * multiplier;
+    // Перед использованием проверяем, жива ли акция
+    const auto locked = stock.lock();
+    if (!locked) {
+        throw std::runtime_error("Stock no longer exists: " + ticker);
+    }
+
+    return locked->getPrice() * multiplier;
 }
 
 void ForecastModel::printForecast(double changePercent) const
 {
-    std::cout << "Forecast for " << stock.getTicker()
+    // Сначала считаем: если прогноз невозможен, в вывод не попадёт половина строки
+    const double forecast = predictPrice(changePercent);
+
+    std::cout << "Forecast for " << ticker
         << " after " << changePercent << "% change: "
-        << predictPrice(changePercent) << '\n';
+        << forecast << '\n';
 }
