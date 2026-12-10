@@ -7,7 +7,7 @@ public abstract class BaseAsset
     public string Title { get; }
     public double Price { get; protected set; }
 
-    // Конструктор с параметрами
+    // РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ СЃ РїР°СЂР°РјРµС‚СЂР°РјРё
     protected BaseAsset(string title, double price)
     {
         if (string.IsNullOrWhiteSpace(title)) throw new ArgumentException("Title cannot be empty");
@@ -17,7 +17,7 @@ public abstract class BaseAsset
         Console.WriteLine($"BaseAsset(): {Title}");
     }
 
-    // Конструктор копирования
+    // РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєРѕРїРёСЂРѕРІР°РЅРёСЏ
     protected BaseAsset(BaseAsset other)
     {
         Title = other.Title;
@@ -25,17 +25,20 @@ public abstract class BaseAsset
         Console.WriteLine($"BaseAsset(BaseAsset): {Title}");
     }
 
-    // Абстрактные методы
+    // РђР±СЃС‚СЂР°РєС‚РЅС‹Рµ РјРµС‚РѕРґС‹
     public abstract double GetDailyYield();
-    public abstract BaseAsset Clone(); // глубокая копия, тип наследника сохраняется
+    public abstract BaseAsset Clone(); // РіР»СѓР±РѕРєР°СЏ РєРѕРїРёСЏ, С‚РёРї РЅР°СЃР»РµРґРЅРёРєР° СЃРѕС…СЂР°РЅСЏРµС‚СЃСЏ
 
-    // Виртуальный метод
-    public virtual string Describe() => $"{Title} (цена: {Price:F2}), доходность: {GetDailyYield():F2}%";
+    // Р’РёСЂС‚СѓР°Р»СЊРЅС‹Р№ РјРµС‚РѕРґ
+    public virtual string Describe() => $"{Title} (С†РµРЅР°: {Price:F2}), РґРѕС…РѕРґРЅРѕСЃС‚СЊ: {GetDailyYield():F2}%";
 
-    // Защищенный метод (protected)
+    // РќРµ virtual: РІС‹Р±РёСЂР°РµС‚СЃСЏ РїСЂРё РєРѕРјРїРёР»СЏС†РёРё РїРѕ С‚РёРїСѓ РїРµСЂРµРјРµРЅРЅРѕР№ (СЂР°РЅРЅРµРµ СЃРІСЏР·С‹РІР°РЅРёРµ)
+    public string GetKind() => "Р°РєС‚РёРІ";
+
+    // Р—Р°С‰РёС‰РµРЅРЅС‹Р№ РјРµС‚РѕРґ (protected)
     protected string Header() => Title;
 
-    // this: возврат this позволяет строить цепочки вызовов
+    // this: РІРѕР·РІСЂР°С‚ this РїРѕР·РІРѕР»СЏРµС‚ СЃС‚СЂРѕРёС‚СЊ С†РµРїРѕС‡РєРё РІС‹Р·РѕРІРѕРІ
     public BaseAsset SetPrice(double newPrice)
     {
         if (!double.IsFinite(newPrice) || newPrice <= 0.0) throw new ArgumentException("Price must be positive");

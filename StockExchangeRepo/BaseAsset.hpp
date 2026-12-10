@@ -31,6 +31,9 @@ public:
 
     virtual std::string Describe() const;
 
+    // Невиртуальный: выбирается при компиляции по типу указателя или ссылки (раннее связывание)
+    std::string GetKind() const { return "актив"; }
+
     std::string GetTitle() const { return m_title; }
     double GetPrice() const { return m_price; }
 

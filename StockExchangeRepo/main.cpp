@@ -3,6 +3,11 @@
 #include "ForecastModel.hpp"
 #include "StockExchange.hpp"
 #include "PriceLogger.hpp"
+#include "ITradable.hpp"
+#include "TradeExceptions.hpp"
+#include "CommissionPolicies.hpp"
+#include "Broker.hpp"
+#include "MarketIndex.hpp"
 #include "Wallet.hpp"
 #include "Portfolio.hpp"
 #include "AggressiveTrader.hpp"
@@ -17,6 +22,129 @@
 #ifdef _WIN32
 #include <windows.h>
 #endif
+
+// ===============================================================
+// ДЕМОНСТРАЦИЯ ДЛЯ ЛР 5 (Полиморфизм)
+// ===============================================================
+
+// Один и тот же объект, два взгляда: как BaseAsset и как ITradable
+void ShowBothViews(const BaseAsset& asset, const ITradable& tradable)
+{
+    std::cout << "через BaseAsset: " << asset.Describe() << "\n";
+    std::cout << "через ITradable: в обращении " << tradable.GetAvailable() << " шт.\n";
+}
+
+// Раннее связывание: GetKind() не virtual, выбирается по типу ссылки (BaseAsset).
+// Позднее связывание: Describe() virtual, выбирается по настоящему типу объекта.
+void ShowBinding(const BaseAsset& asset)
+{
+    std::cout << "GetKind() [раннее]: " << asset.GetKind() << " | Describe() [позднее]: "
+              << asset.Describe() << "\n";
+}
+
+// Проверка типа во время выполнения: купить можно только то, что реализует ITradable
+void TryTrade(BaseAsset& asset, int quantity)
+{
+    if (auto* tradable = dynamic_cast<ITradable*>(&asset))
+    {
+        tradable->Buy(quantity);
+    }
+    else
+    {
+        std::cout << asset.GetTitle() << ": индекс нельзя купить напрямую\n";
+    }
+}
+
+void runLab5Demo()
+{
+    std::cout << "ЛАБОРАТОРНАЯ 5: ПОЛИМОРФИЗМ\n";
+
+    std::cout << "\n1. Интерфейс ITradable: Broker работает через него и не знает классов\n";
+    Stock apple("AAPL", "Apple Inc.", 230.0, 100);
+    Bond treasury("US Treasury", 1000.0, 5.0, 10);
+    MarketIndex index("S&P 500", 5000.0);
+    Broker broker("Брокер", std::make_unique<StandardCommission>()); // статическое конфигурирование
+    broker.ExecuteOrder(apple, 10);
+    broker.ExecuteOrder(treasury, 3);
+
+    std::cout << "\n2. Множественное наследование: Stock наследует BaseAsset и ITradable\n";
+    ShowBothViews(apple, apple);
+
+    std::cout << "\n3. Раннее и позднее связывание\n";
+    std::vector<std::unique_ptr<BaseAsset>> fund;
+    fund.push_back(std::make_unique<Stock>("MSFT", "Microsoft", 420.0, 50));
+    fund.push_back(std::make_unique<Bond>("Corporate Bond", 500.0, 8.5, 20));
+    fund.push_back(std::make_unique<MarketIndex>("IMOEX", 3000.0));
+    for (const auto& asset : fund)
+    {
+        ShowBinding(*asset);
+    }
+
+    std::cout << "\n4. dynamic_cast: торговать можно только тем, что реализует ITradable\n";
+    for (const auto& asset : fund)
+    {
+        TryTrade(*asset, 5);
+    }
+
+    std::cout << "\n5. Конфигурирование: объект поведения задаёт правило комиссии\n";
+    std::cout << "Тариф «" << broker.GetPolicyName() << "»: 10 x AAPL = "
+              << broker.TotalCost(apple, 10) << "\n";
+    broker.SetPolicy(std::make_unique<PremiumCommission>()); // динамическое: тариф сменили
+    std::cout << "Тариф «" << broker.GetPolicyName() << "»: 10 x AAPL = "
+              << broker.TotalCost(apple, 10) << "\n";
+    broker.SetPolicy(std::make_unique<NoCommission>());
+    std::cout << "Тариф «" << broker.GetPolicyName() << "»: 10 x AAPL = "
+              << broker.TotalCost(apple, 10) << "\n";
+
+    std::cout << "\n6. Исключения\n";
+    std::cout << "а) бумаг не хватает: исключение перехватывает брокер\n";
+    broker.ExecuteOrder(treasury, 50);
+
+    std::cout << "б) бумаг больше нет: исключение перехватывает вызывающий код\n";
+    try
+    {
+        treasury.Buy(1);
+    }
+    catch (const NotEnoughSharesException& error) // частный тип первым
+    {
+        std::cout << "Отказ: " << error.what() << "\n";
+    }
+    catch (const std::exception& error) // общий последним
+    {
+        std::cout << "ошибка: " << error.what() << "\n";
+    }
+
+    std::cout << "в) нарушение правила (количество <= 0)\n";
+    try
+    {
+        apple.Sell(-5);
+    }
+    catch (const InvalidQuantityException& error)
+    {
+        std::cout << "Нарушение правила: " << error.what() << "\n";
+    }
+    catch (const std::exception& error)
+    {
+        std::cout << "ошибка: " << error.what() << "\n";
+    }
+    std::cout << "AAPL в обращении после неудачной операции: " << apple.GetAvailable()
+              << " (не изменилось)\n";
+
+    std::cout << "г) успешная продажа после ошибок\n";
+    apple.Sell(5);
+
+    std::cout << "д) брокер без тарифа\n";
+    try
+    {
+        Broker withoutPolicy("Без тарифа", nullptr);
+    }
+    catch (const std::invalid_argument& error)
+    {
+        std::cout << "Ошибка: " << error.what() << "\n";
+    }
+
+    std::cout << "\nКонец демонстрации ЛР 5 (дальше уничтожаются локальные объекты):\n";
+}
 
 // ===============================================================
 // ДЕМОНСТРАЦИЯ ДЛЯ ЛР 4 (Наследование)
@@ -370,6 +498,9 @@ int main()
     SetConsoleOutputCP(CP_UTF8); // исходники и вывод в UTF-8
 #endif
 
+    runLab5Demo();
+
+    std::cout << "\n";
     runLab4Demo();
 
     std::cout << "\nPART 1: Shuupa's classes\n";

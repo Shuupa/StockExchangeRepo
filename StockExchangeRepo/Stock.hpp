@@ -1,14 +1,16 @@
 ﻿#pragma once
 #include "BaseAsset.hpp"
+#include "ITradable.hpp"
 #include "PriceHistory.hpp"
 #include <string>
 #include <memory>
 #include <iostream>
 
-class Stock : public BaseAsset {
+class Stock : public BaseAsset, public ITradable {
 private:
     std::string m_ticker;
     std::shared_ptr<PriceHistory> m_history; // вложенный объект: у копий он либо общий, либо свой
+    int m_available;                         // бумаг в обращении (можно купить)
     static int m_count;                      // сколько акций существует сейчас
 
 public:
@@ -16,7 +18,7 @@ public:
     struct ShareHistory {};
 
     Stock();                                                                  // по умолчанию
-    Stock(const std::string& ticker, const std::string& title, double price); // с параметрами
+    Stock(const std::string& ticker, const std::string& title, double price, int available = 100); // с параметрами
     Stock(const std::string& ticker, double price);                           // для старого кода
     Stock(const Stock& other);                      // копирования: глубокая копия истории
     Stock(const Stock& other, ShareHistory);        // поверхностная копия: история общая
@@ -26,6 +28,14 @@ public:
     ~Stock() noexcept override;
 
     static int GetStockCount();
+
+    // ITradable
+    void Buy(int quantity) override;
+    void Sell(int quantity) override;
+    int GetAvailable() const override;
+
+    // скрывает BaseAsset::GetKind (не virtual): раннее связывание
+    std::string GetKind() const { return "акция"; }
 
     double GetDailyYield() const override;
     std::string Describe() const override;
