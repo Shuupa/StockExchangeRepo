@@ -18,5 +18,5 @@ public sealed class AggressiveTrader : BaseTrader
     public override BaseTrader DeepCopy() => new AggressiveTrader(this);
 
     // без вызова метода базового класса
-    public override string Describe() => $"Aggressive trader #{Id}: {Name}";
+    public override string Describe() => $"Агрессивный трейдер #{Id}: {Name}";
 }

@@ -1,15 +1,15 @@
-#pragma once
+п»ї#pragma once
 #include "BaseAsset.hpp"
 
-class Bond final : public BaseAsset { // final запрещает наследование
+class Bond final : public BaseAsset { // final Р·Р°РїСЂРµС‰Р°РµС‚ РЅР°СЃР»РµРґРѕРІР°РЅРёРµ
 private:
     double m_couponRate;
 
 public:
     Bond(const std::string& title, double price, double couponRate);
 
-    // Деструктор печатает сообщение, поэтому остальные четыре операции заданы явно.
-    // Своей логики у них нет (Bond ресурсами не владеет) — берём то, что делает компилятор.
+    // Р”РµСЃС‚СЂСѓРєС‚РѕСЂ РїРµС‡Р°С‚Р°РµС‚ СЃРѕРѕР±С‰РµРЅРёРµ, РїРѕСЌС‚РѕРјСѓ РѕСЃС‚Р°Р»СЊРЅС‹Рµ С‡РµС‚С‹СЂРµ РѕРїРµСЂР°С†РёРё Р·Р°РґР°РЅС‹ СЏРІРЅРѕ.
+    // РЎРІРѕРµР№ Р»РѕРіРёРєРё Сѓ РЅРёС… РЅРµС‚ (Bond СЂРµСЃСѓСЂСЃР°РјРё РЅРµ РІР»Р°РґРµРµС‚) вЂ” Р±РµСЂС‘Рј С‚Рѕ, С‡С‚Рѕ РґРµР»Р°РµС‚ РєРѕРјРїРёР»СЏС‚РѕСЂ.
     Bond(const Bond& other) = default;
     Bond(Bond&& other) noexcept = default;
     Bond& operator=(const Bond& other) = default;
@@ -19,6 +19,6 @@ public:
     double GetDailyYield() const override;
     std::string Describe() const override;
 
-    // Клонирование
+    // РљР»РѕРЅРёСЂРѕРІР°РЅРёРµ
     std::unique_ptr<BaseAsset> Clone() const override;
 };

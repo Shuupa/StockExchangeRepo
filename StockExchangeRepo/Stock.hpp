@@ -1,4 +1,4 @@
-#pragma once
+п»ї#pragma once
 #include "BaseAsset.hpp"
 #include "PriceHistory.hpp"
 #include <string>
@@ -8,19 +8,19 @@
 class Stock : public BaseAsset {
 private:
     std::string m_ticker;
-    std::shared_ptr<PriceHistory> m_history; // вложенный объект: у копий он либо общий, либо свой
-    static int m_count;                      // сколько акций существует сейчас
+    std::shared_ptr<PriceHistory> m_history; // РІР»РѕР¶РµРЅРЅС‹Р№ РѕР±СЉРµРєС‚: Сѓ РєРѕРїРёР№ РѕРЅ Р»РёР±Рѕ РѕР±С‰РёР№, Р»РёР±Рѕ СЃРІРѕР№
+    static int m_count;                      // СЃРєРѕР»СЊРєРѕ Р°РєС†РёР№ СЃСѓС‰РµСЃС‚РІСѓРµС‚ СЃРµР№С‡Р°СЃ
 
 public:
-    // Тег: «копия делит историю цен с оригиналом» (поверхностное копирование)
+    // РўРµРі: В«РєРѕРїРёСЏ РґРµР»РёС‚ РёСЃС‚РѕСЂРёСЋ С†РµРЅ СЃ РѕСЂРёРіРёРЅР°Р»РѕРјВ» (РїРѕРІРµСЂС…РЅРѕСЃС‚РЅРѕРµ РєРѕРїРёСЂРѕРІР°РЅРёРµ)
     struct ShareHistory {};
 
-    Stock();                                                                  // по умолчанию
-    Stock(const std::string& ticker, const std::string& title, double price); // с параметрами
-    Stock(const std::string& ticker, double price);                           // для старого кода
-    Stock(const Stock& other);                      // копирования: глубокая копия истории
-    Stock(const Stock& other, ShareHistory);        // поверхностная копия: история общая
-    Stock(Stock&& other) noexcept;                  // перемещения
+    Stock();                                                                  // РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ
+    Stock(const std::string& ticker, const std::string& title, double price); // СЃ РїР°СЂР°РјРµС‚СЂР°РјРё
+    Stock(const std::string& ticker, double price);                           // РґР»СЏ СЃС‚Р°СЂРѕРіРѕ РєРѕРґР°
+    Stock(const Stock& other);                      // РєРѕРїРёСЂРѕРІР°РЅРёСЏ: РіР»СѓР±РѕРєР°СЏ РєРѕРїРёСЏ РёСЃС‚РѕСЂРёРё
+    Stock(const Stock& other, ShareHistory);        // РїРѕРІРµСЂС…РЅРѕСЃС‚РЅР°СЏ РєРѕРїРёСЏ: РёСЃС‚РѕСЂРёСЏ РѕР±С‰Р°СЏ
+    Stock(Stock&& other) noexcept;                  // РїРµСЂРµРјРµС‰РµРЅРёСЏ
     Stock& operator=(const Stock& other);
     Stock& operator=(Stock&& other) noexcept;
     ~Stock() noexcept override;
@@ -30,15 +30,15 @@ public:
     double GetDailyYield() const override;
     std::string Describe() const override;
 
-    // Клонирование (глубокое)
+    // РљР»РѕРЅРёСЂРѕРІР°РЅРёРµ (РіР»СѓР±РѕРєРѕРµ)
     std::unique_ptr<BaseAsset> Clone() const override;
 
-    // История цен
+    // РСЃС‚РѕСЂРёСЏ С†РµРЅ
     void RecordPrice(double price);
     std::size_t HistorySize() const;
     long HistoryUseCount() const;
 
-    // --- Обертки для старых классов ---
+    // --- РћР±РµСЂС‚РєРё РґР»СЏ СЃС‚Р°СЂС‹С… РєР»Р°СЃСЃРѕРІ ---
     std::string getTicker() const { return m_ticker; }
     double getPrice() const { return GetPrice(); }
     void printInfo() const { std::cout << Describe() << "\n"; }

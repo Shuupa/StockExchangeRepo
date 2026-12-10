@@ -9,6 +9,6 @@ class TradeDesk {
 public:
     void Accept(const BaseTrader& trader)
     {
-        std::cout << "Desk accepted: " << trader.Describe() << '\n';
+        std::cout << "Торговый стол принял: " << trader.Describe() << '\n';
     }
 };

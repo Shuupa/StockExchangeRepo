@@ -14,12 +14,12 @@ public sealed class Portfolio
     public Portfolio(string name, double startBalance)
     {
         if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException("Portfolio name cannot be empty", nameof(name));
+            throw new ArgumentException("Название портфеля не может быть пустым", nameof(name));
 
         Name = name;
         _wallet = new Wallet(startBalance);
 
-        Console.WriteLine($"Portfolio created: {Name}");
+        Console.WriteLine($"Портфель создан: {Name}");
     }
 
     // конструктор копирования: свой кошелек и свой словарь акций
@@ -38,17 +38,17 @@ public sealed class Portfolio
         ArgumentNullException.ThrowIfNull(stock);
 
         if (quantity <= 0)
-            throw new ArgumentException("Quantity must be positive", nameof(quantity));
+            throw new ArgumentException("Количество должно быть положительным", nameof(quantity));
 
         double cost = stock.Price * quantity;
 
         if (cost > _wallet.Balance)
-            throw new ArgumentException("Not enough money to buy shares", nameof(quantity));
+            throw new ArgumentException("Недостаточно денег для покупки акций", nameof(quantity));
 
         _wallet.Withdraw(cost);
         _shares[stock.Ticker] = GetShares(stock.Ticker) + quantity;
 
-        Console.WriteLine($"Bought {quantity} x {stock.Ticker} for {cost}");
+        Console.WriteLine($"Куплено {quantity} x {stock.Ticker} на сумму {cost}");
     }
 
     public void SellStock(Stock stock, int quantity)
@@ -56,27 +56,27 @@ public sealed class Portfolio
         ArgumentNullException.ThrowIfNull(stock);
 
         if (quantity <= 0)
-            throw new ArgumentException("Quantity must be positive", nameof(quantity));
+            throw new ArgumentException("Количество должно быть положительным", nameof(quantity));
 
         if (quantity > GetShares(stock.Ticker))
-            throw new ArgumentException("Cannot sell more shares than owned", nameof(quantity));
+            throw new ArgumentException("Нельзя продать больше акций, чем есть", nameof(quantity));
 
         double income = stock.Price * quantity;
 
         _wallet.Deposit(income);
         _shares[stock.Ticker] -= quantity;
 
-        Console.WriteLine($"Sold {quantity} x {stock.Ticker} for {income}");
+        Console.WriteLine($"Продано {quantity} x {stock.Ticker} на сумму {income}");
     }
 
     public override string ToString()
     {
         var text = new StringBuilder();
-        text.AppendLine($"Portfolio: {Name}");
+        text.AppendLine($"Портфель: {Name}");
         text.Append(_wallet);
 
         foreach (var item in _shares)
-            text.Append($"\n  {item.Key}: {item.Value} shares");
+            text.Append($"\n  {item.Key}: {item.Value} шт.");
 
         return text.ToString();
     }

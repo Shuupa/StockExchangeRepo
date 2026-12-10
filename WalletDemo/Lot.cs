@@ -1,4 +1,4 @@
-namespace StockExchangeCSharp;
+﻿namespace StockExchangeCSharp;
 
 // Структура для демонстрации копирования по значению (пункт 4, дополнение для C#)
 public struct Lot

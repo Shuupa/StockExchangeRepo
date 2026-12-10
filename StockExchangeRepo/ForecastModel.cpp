@@ -1,4 +1,4 @@
-#include "ForecastModel.hpp"
+п»ї#include "ForecastModel.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -28,7 +28,7 @@ double ForecastModel::predictPrice(double changePercent) const
         );
     }
 
-    // Перед использованием проверяем, жива ли акция
+    // РџРµСЂРµРґ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёРµРј РїСЂРѕРІРµСЂСЏРµРј, Р¶РёРІР° Р»Рё Р°РєС†РёСЏ
     const auto locked = stock.lock();
     if (!locked) {
         throw std::runtime_error("Stock no longer exists: " + ticker);
@@ -39,7 +39,7 @@ double ForecastModel::predictPrice(double changePercent) const
 
 void ForecastModel::printForecast(double changePercent) const
 {
-    // Сначала считаем: если прогноз невозможен, в вывод не попадёт половина строки
+    // РЎРЅР°С‡Р°Р»Р° СЃС‡РёС‚Р°РµРј: РµСЃР»Рё РїСЂРѕРіРЅРѕР· РЅРµРІРѕР·РјРѕР¶РµРЅ, РІ РІС‹РІРѕРґ РЅРµ РїРѕРїР°РґС‘С‚ РїРѕР»РѕРІРёРЅР° СЃС‚СЂРѕРєРё
     const double forecast = predictPrice(changePercent);
 
     std::cout << "Forecast for " << ticker
