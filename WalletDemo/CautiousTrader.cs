@@ -1,0 +1,29 @@
+﻿namespace StockExchangeCSharp;
+
+public class CautiousTrader : BaseTrader
+{
+    private readonly double _minGrowth;
+
+    public CautiousTrader(string name, Portfolio portfolio, double minGrowth = 0.05)
+        : base(name, portfolio)
+    {
+        if (minGrowth < 0.0)
+            throw new ArgumentException("Minimal growth cannot be negative", nameof(minGrowth));
+
+        _minGrowth = minGrowth;
+    }
+
+    public CautiousTrader(CautiousTrader other)
+        : base(other)
+    {
+        _minGrowth = other._minGrowth;
+    }
+
+    public override bool ShouldBuy(double price, double forecastPrice) =>
+        forecastPrice > price * (1.0 + _minGrowth);
+
+    public override BaseTrader DeepCopy() => new CautiousTrader(this);
+
+    // с вызовом метода базового класса
+    public override string Describe() => $"{base.Describe()} [cautious, min growth {_minGrowth}]";
+}

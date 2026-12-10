@@ -1,0 +1,99 @@
+﻿using static System.Console;
+
+namespace StockExchangeCSharp;
+
+public abstract class BaseTrader
+{
+    private static int _createdCount;
+
+    protected int Id { get; private set; }
+    public string Name { get; }
+    public Portfolio Portfolio { get; private set; }
+
+    public static int CreatedCount => _createdCount;
+
+    protected BaseTrader(string name, Portfolio portfolio)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Trader name cannot be empty", nameof(name));
+
+        Name = name;
+        Portfolio = portfolio ?? throw new ArgumentNullException(nameof(portfolio));
+        Id = ++_createdCount;
+        WriteLine($"BaseTrader constructor: {this.Name}");
+    }
+
+    // конструктор копирования: глубокая копия
+    protected BaseTrader(BaseTrader other)
+        : this(other.Name, new Portfolio(other.Portfolio))
+    {
+    }
+
+    public abstract bool ShouldBuy(double price, double forecastPrice);
+
+    public abstract BaseTrader DeepCopy();
+
+    // поверхностная копия: тот же объект Portfolio
+    public BaseTrader ShallowCopy()
+    {
+        var copy = (BaseTrader)MemberwiseClone();
+        copy.Id = ++_createdCount;
+        return copy;
+    }
+
+    public virtual string Describe() => $"Trader #{Id} {Name}";
+
+    public string GetSurname()
+    {
+        int space = Name.IndexOf(' ');
+        return space < 0 ? "" : Name.Substring(space + 1);
+    }
+
+    public void RegisterAt(TradeDesk desk) => desk.Accept(this);
+
+    public void BuyIfGrowth(Stock stock, double forecastPrice, int quantity)
+    {
+        ArgumentNullException.ThrowIfNull(stock);
+        CheckForecast(forecastPrice);
+
+        if (ShouldBuy(stock.Price, forecastPrice))
+        {
+            WriteLine($"{Name}: buying {stock.Ticker}");
+            Portfolio.BuyStock(stock, quantity);
+        }
+        else
+        {
+            WriteLine($"{Name}: not buying {stock.Ticker}");
+        }
+    }
+
+    public void SellIfDrop(Stock stock, double forecastPrice, int quantity)
+    {
+        ArgumentNullException.ThrowIfNull(stock);
+        CheckForecast(forecastPrice);
+
+        if (forecastPrice < stock.Price)
+        {
+            WriteLine($"{Name}: selling {stock.Ticker}");
+            Portfolio.SellStock(stock, quantity);
+        }
+        else
+        {
+            WriteLine($"{Name}: not selling {stock.Ticker}");
+        }
+    }
+
+    // равны трейдеры одного вида с одинаковым именем
+    public override bool Equals(object? obj) =>
+        obj is BaseTrader other && GetType() == other.GetType() && Name == other.Name;
+
+    public override int GetHashCode() => HashCode.Combine(GetType(), Name);
+
+    public override string ToString() => Describe();
+
+    private static void CheckForecast(double forecastPrice)
+    {
+        if (double.IsNaN(forecastPrice) || double.IsInfinity(forecastPrice) || forecastPrice <= 0.0)
+            throw new ArgumentException("Forecast price must be positive", nameof(forecastPrice));
+    }
+}
