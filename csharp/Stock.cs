@@ -2,18 +2,25 @@ using System;
 
 namespace StockExchangeCSharp;
 
-public class Stock : BaseAsset
+public class Stock : BaseAsset, ITradable, IComparable<Stock>
 {
     public string Ticker { get; }
 
-    // Вложенный объект: у копий он либо общий (поверхностная копия), либо свой (глубокая)
+    // Р’Р»РѕР¶РµРЅРЅС‹Р№ РѕР±СЉРµРєС‚: Сѓ РєРѕРїРёР№ РѕРЅ Р»РёР±Рѕ РѕР±С‰РёР№ (РїРѕРІРµСЂС…РЅРѕСЃС‚РЅР°СЏ РєРѕРїРёСЏ), Р»РёР±Рѕ СЃРІРѕР№ (РіР»СѓР±РѕРєР°СЏ)
     public PriceHistory History { get; private set; }
 
-    // Статическое поле
+    // РЎС‚Р°С‚РёС‡РµСЃРєРѕРµ РїРѕР»Рµ
     private static int _count;
 
-    public Stock(string ticker, string title, double price) : base(title, price)
+    // Р‘СѓРјР°Рі РІ РѕР±СЂР°С‰РµРЅРёРё (РјРѕР¶РЅРѕ РєСѓРїРёС‚СЊ)
+    private int _available;
+
+    public int Available => _available;
+
+    public Stock(string ticker, string title, double price, int available = 100) : base(title, price)
     {
+        if (available < 0) throw new ArgumentException("Available must not be negative");
+        _available = available;
         if (string.IsNullOrWhiteSpace(ticker)) throw new ArgumentException("Ticker cannot be empty");
         Ticker = ticker;
         History = new PriceHistory();
@@ -22,23 +29,46 @@ public class Stock : BaseAsset
         Console.WriteLine($"Stock(): {Ticker}");
     }
 
-    // Конструктор копирования: глубокая копия, у копии своя история цен
+    // РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєРѕРїРёСЂРѕРІР°РЅРёСЏ: РіР»СѓР±РѕРєР°СЏ РєРѕРїРёСЏ, Сѓ РєРѕРїРёРё СЃРІРѕСЏ РёСЃС‚РѕСЂРёСЏ С†РµРЅ
     public Stock(Stock other) : base(other)
     {
         Ticker = other.Ticker;
+        _available = other._available;
         History = new PriceHistory(other.History);
         _count++;
         Console.WriteLine($"Stock(Stock): {Ticker}");
     }
 
-    // Поверхностная копия: MemberwiseClone копирует поля как есть,
-    // поэтому History у копии — та же ссылка. Конструкторы при этом не вызываются.
+    // РџРѕРІРµСЂС…РЅРѕСЃС‚РЅР°СЏ РєРѕРїРёСЏ: MemberwiseClone РєРѕРїРёСЂСѓРµС‚ РїРѕР»СЏ РєР°Рє РµСЃС‚СЊ,
+    // РїРѕСЌС‚РѕРјСѓ History Сѓ РєРѕРїРёРё вЂ” С‚Р° Р¶Рµ СЃСЃС‹Р»РєР°. РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂС‹ РїСЂРё СЌС‚РѕРј РЅРµ РІС‹Р·С‹РІР°СЋС‚СЃСЏ.
     public Stock ShallowCopy() => (Stock)MemberwiseClone();
 
-    // Глубокая копия через виртуальный метод базового класса
+    // Р“Р»СѓР±РѕРєР°СЏ РєРѕРїРёСЏ С‡РµСЂРµР· РІРёСЂС‚СѓР°Р»СЊРЅС‹Р№ РјРµС‚РѕРґ Р±Р°Р·РѕРІРѕРіРѕ РєР»Р°СЃСЃР°
     public override BaseAsset Clone() => new Stock(this);
 
-    // Статический метод
+    // ITradable. РџСЂРѕРІРµСЂРєРё РёРґСѓС‚ РґРѕ РёР·РјРµРЅРµРЅРёСЏ СЃРѕСЃС‚РѕСЏРЅРёСЏ: РїСЂРё РёСЃРєР»СЋС‡РµРЅРёРё РѕР±СЉРµРєС‚ РѕСЃС‚Р°С‘С‚СЃСЏ РїСЂРµР¶РЅРёРј.
+    public void Buy(int quantity)
+    {
+        if (quantity <= 0) throw new InvalidQuantityException(quantity);
+        if (quantity > _available) throw new NotEnoughSharesException(Title, quantity, _available);
+        _available -= quantity;
+        Console.WriteLine($"РєСѓРїР»РµРЅРѕ {quantity} С€С‚.: {Title}, РѕСЃС‚Р°Р»РѕСЃСЊ РІ РѕР±СЂР°С‰РµРЅРёРё {_available}");
+    }
+
+    public void Sell(int quantity)
+    {
+        if (quantity <= 0) throw new InvalidQuantityException(quantity);
+        _available += quantity;
+        Console.WriteLine($"РїСЂРѕРґР°РЅРѕ {quantity} С€С‚.: {Title}, РІ РѕР±СЂР°С‰РµРЅРёРё {_available}");
+    }
+
+    // IComparable<Stock>: РїРѕСЂСЏРґРѕРє РїРѕ С‚РёРєРµСЂСѓ (СЂР°Р±РѕС‚Р°РµС‚ List.Sort)
+    public int CompareTo(Stock? other) => string.Compare(Ticker, other?.Ticker, StringComparison.Ordinal);
+
+    // СЃРєСЂС‹РІР°РµС‚ BaseAsset.GetKind (РЅРµ virtual): СЂР°РЅРЅРµРµ СЃРІСЏР·С‹РІР°РЅРёРµ
+    public new string GetKind() => "Р°РєС†РёСЏ";
+
+    // РЎС‚Р°С‚РёС‡РµСЃРєРёР№ РјРµС‚РѕРґ
     public static int GetStockCount() => _count;
 
     public void RecordPrice(double price)
@@ -47,13 +77,13 @@ public class Stock : BaseAsset
         History.Add(price);
     }
 
-    // Реализация абстрактного метода
+    // Р РµР°Р»РёР·Р°С†РёСЏ Р°Р±СЃС‚СЂР°РєС‚РЅРѕРіРѕ РјРµС‚РѕРґР°
     public override double GetDailyYield() => 2.0;
 
-    // Переопределение с вызовом базового метода
-    public override string Describe() => base.Describe() + $" [Тикер: {Ticker}]";
+    // РџРµСЂРµРѕРїСЂРµРґРµР»РµРЅРёРµ СЃ РІС‹Р·РѕРІРѕРј Р±Р°Р·РѕРІРѕРіРѕ РјРµС‚РѕРґР°
+    public override string Describe() => base.Describe() + $" [РўРёРєРµСЂ: {Ticker}]";
 
-    // Сравнение по содержимому (Equals и GetHashCode)
+    // РЎСЂР°РІРЅРµРЅРёРµ РїРѕ СЃРѕРґРµСЂР¶РёРјРѕРјСѓ (Equals Рё GetHashCode)
     public override bool Equals(object? obj)
     {
         if (obj is not Stock other) return false;

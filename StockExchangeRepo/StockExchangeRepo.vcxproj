@@ -21,7 +21,15 @@
 	<ItemGroup>
 		<ClInclude Include="BaseAsset.hpp" />
 		<ClInclude Include="Bond.hpp" />
+		<ClInclude Include="Broker.hpp" />
+		<ClInclude Include="CommissionPolicies.hpp" />
 		<ClInclude Include="ForecastModel.hpp" />
+		<ClInclude Include="ICommissionPolicy.hpp" />
+		<ClInclude Include="ITradable.hpp" />
+		<ClInclude Include="MarketIndex.hpp" />
+		<ClInclude Include="PriceHistory.hpp" />
+		<ClInclude Include="PriceLogger.hpp" />
+		<ClInclude Include="TradeExceptions.hpp" />
 		<ClInclude Include="Portfolio.hpp" />
 		<ClInclude Include="Stock.hpp" />
 		<ClInclude Include="StockExchange.hpp" />
@@ -34,9 +42,11 @@
 	</ItemGroup>
 	<ItemGroup>
 		<ClCompile Include="BaseAsset.cpp" />
+		<ClCompile Include="Broker.cpp" />
 		<ClCompile Include="Bond.cpp" />
 		<ClCompile Include="ForecastModel.cpp" />
 		<ClCompile Include="main.cpp" />
+		<ClCompile Include="MarketIndex.cpp" />
 		<ClCompile Include="Portfolio.cpp" />
 		<ClCompile Include="Stock.cpp" />
 		<ClCompile Include="StockExchange.cpp" />
