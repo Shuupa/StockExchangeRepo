@@ -25,7 +25,11 @@
 		<ClInclude Include="Portfolio.hpp" />
 		<ClInclude Include="Stock.hpp" />
 		<ClInclude Include="StockExchange.hpp" />
-		<ClInclude Include="Trader.hpp" />
+		<ClInclude Include="BaseTrader.hpp" />
+		<ClInclude Include="CautiousTrader.hpp" />
+		<ClInclude Include="AggressiveTrader.hpp" />
+		<ClInclude Include="TraderDemo.hpp" />
+		<ClInclude Include="TradeDesk.hpp" />
 		<ClInclude Include="Wallet.hpp" />
 	</ItemGroup>
 	<ItemGroup>
@@ -36,7 +40,10 @@
 		<ClCompile Include="Portfolio.cpp" />
 		<ClCompile Include="Stock.cpp" />
 		<ClCompile Include="StockExchange.cpp" />
-		<ClCompile Include="Trader.cpp" />
+		<ClCompile Include="BaseTrader.cpp" />
+		<ClCompile Include="CautiousTrader.cpp" />
+		<ClCompile Include="AggressiveTrader.cpp" />
+		<ClCompile Include="TraderDemo.cpp" />
 		<ClCompile Include="Wallet.cpp" />
 	</ItemGroup>
 	<PropertyGroup Label="Globals">

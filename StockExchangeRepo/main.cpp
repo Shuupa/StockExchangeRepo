@@ -1,11 +1,12 @@
-#include "Stock.hpp"
+п»ї#include "Stock.hpp"
 #include "Bond.hpp"
 #include "ForecastModel.hpp"
 #include "StockExchange.hpp"
 #include "PriceLogger.hpp"
 #include "Wallet.hpp"
 #include "Portfolio.hpp"
-#include "Trader.hpp"
+#include "AggressiveTrader.hpp"
+#include "TraderDemo.hpp"
 
 #include <vector>
 #include <iostream>
@@ -16,21 +17,21 @@
 #include <clocale>
 
 // ===============================================================
-// ДЕМОНСТРАЦИЯ ДЛЯ ЛР 4 (Наследование)
+// Р”Р•РњРћРќРЎРўР РђР¦РРЇ Р”Р›РЇ Р›Р  4 (РќР°СЃР»РµРґРѕРІР°РЅРёРµ)
 // ===============================================================
 void runLab4Demo()
 {
-    std::cout << "ЛАБОРАТОРНАЯ 4: НАСЛЕДОВАНИЕ\n";
+    std::cout << "Р›РђР‘РћР РђРўРћР РќРђРЇ 4: РќРђРЎР›Р•Р”РћР’РђРќРР•\n";
 
-    std::cout << "\n1. Конструкторы: по умолчанию, с параметрами, копирования, перемещения\n";
-    Stock empty;                              // по умолчанию
-    Stock apple("AAPL", "Apple Inc.", 230.0); // с параметрами: сначала BaseAsset(), потом Stock()
+    std::cout << "\n1. РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂС‹: РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ, СЃ РїР°СЂР°РјРµС‚СЂР°РјРё, РєРѕРїРёСЂРѕРІР°РЅРёСЏ, РїРµСЂРµРјРµС‰РµРЅРёСЏ\n";
+    Stock empty;                              // РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ
+    Stock apple("AAPL", "Apple Inc.", 230.0); // СЃ РїР°СЂР°РјРµС‚СЂР°РјРё: СЃРЅР°С‡Р°Р»Р° BaseAsset(), РїРѕС‚РѕРј Stock()
     Bond govBond("US Treasury", 1000.0, 5.0);
-    Stock copied = apple;                     // копирования
-    Stock moved = std::move(copied);          // перемещения
-    std::cout << "Сейчас существует акций: " << Stock::GetStockCount() << "\n";
+    Stock copied = apple;                     // РєРѕРїРёСЂРѕРІР°РЅРёСЏ
+    Stock moved = std::move(copied);          // РїРµСЂРµРјРµС‰РµРЅРёСЏ
+    std::cout << "РЎРµР№С‡Р°СЃ СЃСѓС‰РµСЃС‚РІСѓРµС‚ Р°РєС†РёР№: " << Stock::GetStockCount() << "\n";
 
-    std::cout << "\n2. Полиморфизм и виртуальный деструктор\n";
+    std::cout << "\n2. РџРѕР»РёРјРѕСЂС„РёР·Рј Рё РІРёСЂС‚СѓР°Р»СЊРЅС‹Р№ РґРµСЃС‚СЂСѓРєС‚РѕСЂ\n";
     {
         std::vector<std::unique_ptr<BaseAsset>> assets;
         assets.push_back(std::make_unique<Stock>("MSFT", "Microsoft", 420.0));
@@ -39,59 +40,59 @@ void runLab4Demo()
         for (const auto& asset : assets) {
             std::cout << asset->Describe() << "\n";
         }
-        std::cout << "Выход из блока (виртуальные деструкторы: сначала наследник, затем база):\n";
+        std::cout << "Р’С‹С…РѕРґ РёР· Р±Р»РѕРєР° (РІРёСЂС‚СѓР°Р»СЊРЅС‹Рµ РґРµСЃС‚СЂСѓРєС‚РѕСЂС‹: СЃРЅР°С‡Р°Р»Р° РЅР°СЃР»РµРґРЅРёРє, Р·Р°С‚РµРј Р±Р°Р·Р°):\n";
     }
 
-    std::cout << "\n3. Поверхностное и глубокое копирование (вложенный объект — история цен)\n";
+    std::cout << "\n3. РџРѕРІРµСЂС…РЅРѕСЃС‚РЅРѕРµ Рё РіР»СѓР±РѕРєРѕРµ РєРѕРїРёСЂРѕРІР°РЅРёРµ (РІР»РѕР¶РµРЅРЅС‹Р№ РѕР±СЉРµРєС‚ вЂ” РёСЃС‚РѕСЂРёСЏ С†РµРЅ)\n";
     Stock original("SBER", "Sberbank", 300.0);
     original.RecordPrice(305.0);
-    std::cout << "Оригинал: записей в истории " << original.HistorySize() << "\n";
+    std::cout << "РћСЂРёРіРёРЅР°Р»: Р·Р°РїРёСЃРµР№ РІ РёСЃС‚РѕСЂРёРё " << original.HistorySize() << "\n";
 
-    Stock deepCopy = original; // конструктор копирования — глубокая копия
+    Stock deepCopy = original; // РєРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєРѕРїРёСЂРѕРІР°РЅРёСЏ вЂ” РіР»СѓР±РѕРєР°СЏ РєРѕРїРёСЏ
     deepCopy.RecordPrice(350.0);
-    std::cout << "После deepCopy.RecordPrice(): оригинал " << original.HistorySize()
-        << ", копия " << deepCopy.HistorySize() << " (оригинал не изменился)\n";
+    std::cout << "РџРѕСЃР»Рµ deepCopy.RecordPrice(): РѕСЂРёРіРёРЅР°Р» " << original.HistorySize()
+        << ", РєРѕРїРёСЏ " << deepCopy.HistorySize() << " (РѕСЂРёРіРёРЅР°Р» РЅРµ РёР·РјРµРЅРёР»СЃСЏ)\n";
 
-    Stock shallowCopy(original, Stock::ShareHistory{}); // поверхностная копия — история общая
+    Stock shallowCopy(original, Stock::ShareHistory{}); // РїРѕРІРµСЂС…РЅРѕСЃС‚РЅР°СЏ РєРѕРїРёСЏ вЂ” РёСЃС‚РѕСЂРёСЏ РѕР±С‰Р°СЏ
     shallowCopy.RecordPrice(310.0);
-    std::cout << "После shallowCopy.RecordPrice(): оригинал " << original.HistorySize()
-        << ", копия " << shallowCopy.HistorySize() << " (оригинал изменился)\n";
-    std::cout << "Владельцев общей истории (use_count): " << original.HistoryUseCount() << "\n";
+    std::cout << "РџРѕСЃР»Рµ shallowCopy.RecordPrice(): РѕСЂРёРіРёРЅР°Р» " << original.HistorySize()
+        << ", РєРѕРїРёСЏ " << shallowCopy.HistorySize() << " (РѕСЂРёРіРёРЅР°Р» РёР·РјРµРЅРёР»СЃСЏ)\n";
+    std::cout << "Р’Р»Р°РґРµР»СЊС†РµРІ РѕР±С‰РµР№ РёСЃС‚РѕСЂРёРё (use_count): " << original.HistoryUseCount() << "\n";
 
-    std::unique_ptr<BaseAsset> cloned = original.Clone(); // виртуальный Clone() — глубокая копия
-    std::cout << "Клон через Clone(): " << cloned->Describe() << "\n";
+    std::unique_ptr<BaseAsset> cloned = original.Clone(); // РІРёСЂС‚СѓР°Р»СЊРЅС‹Р№ Clone() вЂ” РіР»СѓР±РѕРєР°СЏ РєРѕРїРёСЏ
+    std::cout << "РљР»РѕРЅ С‡РµСЂРµР· Clone(): " << cloned->Describe() << "\n";
 
-    std::cout << "\n4. this: присваивание, цепочка вызовов, передача объекта другому объекту\n";
+    std::cout << "\n4. this: РїСЂРёСЃРІР°РёРІР°РЅРёРµ, С†РµРїРѕС‡РєР° РІС‹Р·РѕРІРѕРІ, РїРµСЂРµРґР°С‡Р° РѕР±СЉРµРєС‚Р° РґСЂСѓРіРѕРјСѓ РѕР±СЉРµРєС‚Сѓ\n";
     Stock a("A", "Company A", 100.0);
     Stock b("B", "Company B", 200.0);
     a = b;
-    std::cout << "a после a = b: " << a.Describe() << "\n";
+    std::cout << "a РїРѕСЃР»Рµ a = b: " << a.Describe() << "\n";
     a = a;
-    std::cout << "a после a = a: " << a.Describe() << " (безопасно)\n";
-    a.SetPrice(110.0).SetPrice(120.0); // каждый SetPrice возвращает *this
-    std::cout << "a после цепочки SetPrice: " << a.Describe() << "\n";
+    std::cout << "a РїРѕСЃР»Рµ a = a: " << a.Describe() << " (Р±РµР·РѕРїР°СЃРЅРѕ)\n";
+    a.SetPrice(110.0).SetPrice(120.0); // РєР°Р¶РґС‹Р№ SetPrice РІРѕР·РІСЂР°С‰Р°РµС‚ *this
+    std::cout << "a РїРѕСЃР»Рµ С†РµРїРѕС‡РєРё SetPrice: " << a.Describe() << "\n";
     PriceLogger logger;
-    a.ReportTo(logger); // внутри ReportTo объект передаёт себя (*this) журналу
+    a.ReportTo(logger); // РІРЅСѓС‚СЂРё ReportTo РѕР±СЉРµРєС‚ РїРµСЂРµРґР°С‘С‚ СЃРµР±СЏ (*this) Р¶СѓСЂРЅР°Р»Сѓ
 
-    std::cout << "\n5. Работа со строками\n";
-    const std::string label = apple.getTicker() + ": " + apple.GetTitle(); // конкатенация
-    std::cout << "Строка: " << label << "\n";
-    std::cout << "Длина: " << label.length() << "\n";
-    const std::size_t colon = label.find(':'); // поиск
-    std::cout << "Позиция ':' = " << colon << ", поиск 'Inc': " << label.find("Inc") << "\n";
-    std::cout << "Тикер из строки (substr): " << label.substr(0, colon) << "\n"; // подстрока
-    std::cout << "Сравнение: тикер == \"AAPL\": " << (apple.getTicker() == "AAPL")
-        << ", " << (apple.getTicker().compare("MSFT") < 0 ? "AAPL раньше MSFT" : "AAPL позже MSFT")
-        << "\n"; // сравнение
+    std::cout << "\n5. Р Р°Р±РѕС‚Р° СЃРѕ СЃС‚СЂРѕРєР°РјРё\n";
+    const std::string label = apple.getTicker() + ": " + apple.GetTitle(); // РєРѕРЅРєР°С‚РµРЅР°С†РёСЏ
+    std::cout << "РЎС‚СЂРѕРєР°: " << label << "\n";
+    std::cout << "Р”Р»РёРЅР°: " << label.length() << "\n";
+    const std::size_t colon = label.find(':'); // РїРѕРёСЃРє
+    std::cout << "РџРѕР·РёС†РёСЏ ':' = " << colon << ", РїРѕРёСЃРє 'Inc': " << label.find("Inc") << "\n";
+    std::cout << "РўРёРєРµСЂ РёР· СЃС‚СЂРѕРєРё (substr): " << label.substr(0, colon) << "\n"; // РїРѕРґСЃС‚СЂРѕРєР°
+    std::cout << "РЎСЂР°РІРЅРµРЅРёРµ: С‚РёРєРµСЂ == \"AAPL\": " << (apple.getTicker() == "AAPL")
+        << ", " << (apple.getTicker().compare("MSFT") < 0 ? "AAPL СЂР°РЅСЊС€Рµ MSFT" : "AAPL РїРѕР·Р¶Рµ MSFT")
+        << "\n"; // СЃСЂР°РІРЅРµРЅРёРµ
 
-    std::cout << "\nКонец демонстрации ЛР 4 (дальше уничтожаются локальные объекты):\n";
+    std::cout << "\nРљРѕРЅРµС† РґРµРјРѕРЅСЃС‚СЂР°С†РёРё Р›Р  4 (РґР°Р»СЊС€Рµ СѓРЅРёС‡С‚РѕР¶Р°СЋС‚СЃСЏ Р»РѕРєР°Р»СЊРЅС‹Рµ РѕР±СЉРµРєС‚С‹):\n";
 }
 
 // ===============================================================
 // PART 1. Shuupa's classes
 // ===============================================================
 
-// Функция акцией не владеет и нигде её не сохраняет: ссылка в параметре допустима.
+// Р¤СѓРЅРєС†РёСЏ Р°РєС†РёРµР№ РЅРµ РІР»Р°РґРµРµС‚ Рё РЅРёРіРґРµ РµС‘ РЅРµ СЃРѕС…СЂР°РЅСЏРµС‚: СЃСЃС‹Р»РєР° РІ РїР°СЂР°РјРµС‚СЂРµ РґРѕРїСѓСЃС‚РёРјР°.
 void showStock(const Stock& stock)
 {
     stock.printInfo();
@@ -160,7 +161,7 @@ void runFriendPart()
 
     std::cout << "\n9. weak_ptr: observer\n";
     std::weak_ptr<Stock> weakWatcher = first;
-    ForecastModel observer(first); // модель внутри хранит weak_ptr
+    ForecastModel observer(first); // РјРѕРґРµР»СЊ РІРЅСѓС‚СЂРё С…СЂР°РЅРёС‚ weak_ptr
     std::cout << "weak expired? " << weakWatcher.expired() << '\n';
     if (auto locked = weakWatcher.lock()) {
         std::cout << "Still alive: "; locked->printInfo();
@@ -182,71 +183,183 @@ void runFriendPart()
 // ===============================================================
 // PART 2. My classes
 // ===============================================================
+// РЎСЃС‹Р»РєР° РєР°Рє РїР°СЂР°РјРµС‚СЂ С„СѓРЅРєС†РёРё: С„СѓРЅРєС†РёСЏ РєРѕС€РµР»СЊРєРѕРј РЅРµ РІР»Р°РґРµРµС‚ Рё СЃСЃС‹Р»РєСѓ РЅРёРіРґРµ РЅРµ СЃРѕС…СЂР°РЅСЏРµС‚.
+void topUp(Wallet& target, double amount)
+{
+    target.deposit(amount);
+    target.printInfo();
+}
+
 void runMyPart()
 {
-    std::cout << "1. Ordinary object, reference and pointer\n";
-    Wallet wallet(500.0);
-    Wallet& walletReference = wallet;
-    Wallet* walletPointer = &wallet;
-    walletReference.printInfo();
-    walletPointer->deposit(100.0);
-    walletPointer->printInfo();
+    std::cout << "=== 1. Object, reference and observer ===\n";
 
-    std::cout << "\n2. Stock and forecast\n";
-    auto microsoft = std::make_shared<Stock>("MSFT", 400.0);
-    ForecastModel model(microsoft);
+    auto wallet = std::make_shared<Wallet>(500.0);
+
+    // Р±С‹РІС€РёР№ Wallet* walletPointer: С‚РѕР»СЊРєРѕ РЅР°Р±Р»СЋРґР°РµС‚, РєРѕС€РµР»СЊРєРѕРј РЅРµ РІР»Р°РґРµРµС‚
+    std::weak_ptr<Wallet> walletObserver = wallet;
+
+    // Р±С‹РІС€РёР№ Wallet& walletReference: С‚РµРїРµСЂСЊ РїР°СЂР°РјРµС‚СЂ С„СѓРЅРєС†РёРё
+    topUp(*wallet, 100.0);
+
+    if (auto locked = walletObserver.lock()) {
+        std::cout << "Observer sees the wallet: ";
+        locked->printInfo();
+    }
+
+    std::cout << "\n=== 2. Stock and forecast (Shuupa's classes) ===\n";
+
+    auto microsoftPtr = std::make_shared<Stock>("MSFT", 400.0);
+    Stock& microsoft = *microsoftPtr;
+    ForecastModel model(microsoftPtr);
+
     const double forecast = model.predictPrice(10.0);
     model.printForecast(10.0);
 
-    std::cout << "\n3. Composition: Portfolio owns Wallet\n";
+    std::cout << "\n=== 3. Composition: Portfolio owns Wallet ===\n";
+
     {
         Portfolio temporaryPortfolio("Temporary", 1000.0);
-        temporaryPortfolio.buyStock(*microsoft, 2);
+        temporaryPortfolio.buyStock(microsoft, 2);
         temporaryPortfolio.printInfo();
+
         std::cout << "Leaving portfolio scope...\n";
     }
 
-    std::cout << "\n4. Aggregation: Trader uses Portfolio\n";
-    Portfolio mainPortfolio("Main", 2000.0);
+    std::cout << "\n=== 4. Aggregation: Trader uses Portfolio (shared_ptr) ===\n";
+
+    auto mainPortfolio = std::make_shared<Portfolio>("Main", 2000.0);
+    std::cout << "Portfolio owners: " << mainPortfolio.use_count() << '\n'; // 1
+
     {
-        Trader trader("Alex", mainPortfolio);
-        trader.printInfo();
-        trader.buyIfGrowth(*microsoft, forecast, 3);
-        trader.sellIfDrop(*microsoft, 380.0, 1);
-        trader.sellIfDrop(*microsoft, 450.0, 1);
+        AggressiveTrader trader("Alex", mainPortfolio); // С‚СЂРµР№РґРµСЂ РєРѕРїРёСЂСѓРµС‚ shared_ptr
+        std::cout << "Portfolio owners with trader: "
+            << mainPortfolio.use_count() << '\n'; // 2
+        std::cout << trader.Describe() << '\n';
+
+        trader.BuyIfGrowth(microsoft, forecast, 3);
+        trader.SellIfDrop(microsoft, 380.0, 1);
+        trader.SellIfDrop(microsoft, 450.0, 1);
+
         std::cout << "Leaving trader scope...\n";
     }
+
+    std::cout << "Portfolio owners after trader destruction: "
+        << mainPortfolio.use_count() << '\n'; // 1
     std::cout << "Portfolio still exists after trader destruction:\n";
-    mainPortfolio.printInfo();
+    mainPortfolio->printInfo();
 
-    std::cout << "\n5. Validation rules\n";
-    try { mainPortfolio.buyStock(*microsoft, 1000); }
-    catch (const std::invalid_argument& error) { std::cout << "Buy validation error: " << error.what() << '\n'; }
-    try { mainPortfolio.sellStock(*microsoft, 50); }
-    catch (const std::invalid_argument& error) { std::cout << "Sell validation error: " << error.what() << '\n'; }
-    try { wallet.withdraw(10000.0); }
-    catch (const std::invalid_argument& error) { std::cout << "Wallet validation error: " << error.what() << '\n'; }
+    std::cout << "\n=== 5. Validation rules ===\n";
 
-    std::cout << "\n6. unique_ptr: dynamic object\n";
+    try {
+        mainPortfolio->buyStock(microsoft, 1000);
+    }
+    catch (const std::invalid_argument& error) {
+        std::cout << "Buy validation error: " << error.what() << '\n';
+    }
+
+    try {
+        mainPortfolio->sellStock(microsoft, 50);
+    }
+    catch (const std::invalid_argument& error) {
+        std::cout << "Sell validation error: " << error.what() << '\n';
+    }
+
+    try {
+        wallet->withdraw(10000.0);
+    }
+    catch (const std::invalid_argument& error) {
+        std::cout << "Wallet validation error: " << error.what() << '\n';
+    }
+
+    try {
+        AggressiveTrader brokenTrader("Nobody", nullptr);
+    }
+    catch (const std::invalid_argument& error) {
+        std::cout << "Trader validation error: " << error.what() << '\n';
+    }
+
+    std::cout << "\n=== 6. unique_ptr: dynamic object, ownership transfer ===\n";
+
     {
         auto dynamicWallet = std::make_unique<Wallet>(250.0);
         dynamicWallet->printInfo();
+
+        std::cout << "Leaving block...\n";
+        // dynamicWallet СѓРЅРёС‡С‚РѕР¶РёС‚СЃСЏ СЃР°Рј, delete РЅРµ РЅСѓР¶РµРЅ
     }
-    std::cout << "Wallet destroyed (unique_ptr out of scope)\n";
+    std::cout << "Wallet destroyed on leaving the block\n";
 
-    std::cout << "\n7. unique_ptr: dynamic array\n";
-    auto walletArray = std::make_unique<Wallet[]>(2);
-    walletArray[0].deposit(10.0);
-    walletArray[1].deposit(20.0);
-    for (int i = 0; i < 2; ++i) { walletArray[i].printInfo(); }
+    auto firstOwner = std::make_unique<Wallet>(300.0);
+    auto secondOwner = std::move(firstOwner); // РІР»Р°РґРµРЅРёРµ РїРµСЂРµРґР°РЅРѕ
+    if (!firstOwner) {
+        std::cout << "firstOwner is empty after std::move\n";
+    }
+    secondOwner->printInfo();
+    secondOwner.reset(); // РїРѕСЃР»РµРґРЅРёР№ (РµРґРёРЅСЃС‚РІРµРЅРЅС‹Р№) РІР»Р°РґРµР»РµС† СѓС…РѕРґРёС‚
+    std::cout << "Wallet destroyed after reset\n";
 
-    std::cout << "\n8. unique_ptr: array of dynamic objects\n";
-    std::unique_ptr<Wallet> walletShelf[2];
-    walletShelf[0] = std::make_unique<Wallet>(100.0);
-    walletShelf[1] = std::make_unique<Wallet>(200.0);
-    for (int i = 0; i < 2; ++i) { walletShelf[i]->printInfo(); }
+    std::cout << "\n=== 7. unique_ptr: dynamic array ===\n";
 
-    std::cout << "\nEnd of part 2\n";
+    {
+        auto walletArray = std::make_unique<Wallet[]>(2);
+
+        walletArray[0].deposit(10.0);
+        walletArray[1].deposit(20.0);
+
+        for (int i = 0; i < 2; ++i) {
+            walletArray[i].printInfo();
+        }
+
+        std::cout << "Leaving block...\n";
+    }
+
+    std::cout << "\n=== 8. unique_ptr: array of dynamic objects ===\n";
+
+    {
+        std::unique_ptr<Wallet> walletShelf[2];
+        walletShelf[0] = std::make_unique<Wallet>(100.0);
+        walletShelf[1] = std::make_unique<Wallet>(200.0);
+
+        for (int i = 0; i < 2; ++i) {
+            walletShelf[i]->printInfo();
+        }
+
+        std::cout << "Leaving block...\n";
+    }
+
+    std::cout << "\n=== 9. shared_ptr: several owners ===\n";
+
+    auto sharedPortfolio = std::make_shared<Portfolio>("Shared", 1500.0);
+    std::cout << "use_count: " << sharedPortfolio.use_count() << '\n'; // 1
+    {
+        auto portfolioCopy = sharedPortfolio; // РєРѕРїРёСЏ: РІР»Р°РґРµР»СЊС†РµРІ 2
+        std::cout << "use_count after copy: "
+            << sharedPortfolio.use_count() << '\n'; // 2
+    }
+    std::cout << "use_count after scope: "
+        << sharedPortfolio.use_count() << '\n'; // 1
+
+    std::cout << "\n=== 10. weak_ptr: observer ===\n";
+
+    std::weak_ptr<Portfolio> portfolioObserver = sharedPortfolio;
+    std::cout << "weak expired? " << portfolioObserver.expired() << '\n'; // 0
+    if (auto locked = portfolioObserver.lock()) {
+        std::cout << "Still alive:\n";
+        locked->printInfo();
+    }
+
+    sharedPortfolio.reset(); // РїРѕСЃР»РµРґРЅРёР№ РІР»Р°РґРµР»РµС† СѓС…РѕРґРёС‚, Portfolio СѓРЅРёС‡С‚РѕР¶Р°РµС‚СЃСЏ
+    std::cout << "After reset, weak expired? "
+        << portfolioObserver.expired() << '\n'; // 1
+    if (auto locked = portfolioObserver.lock()) {
+        std::cout << "Still alive\n";
+    }
+    else {
+        std::cout << "Object is destroyed\n";
+    }
+
+    std::cout << "\nEnd of part 2 (remaining objects are destroyed below)\n";
 }
 
 int main()
@@ -260,6 +373,7 @@ int main()
 
     std::cout << "\nPART 2: my classes\n";
     runMyPart();
+    runTraderDemo();
 
     return 0;
 }
