@@ -7,37 +7,38 @@ public abstract class BaseAsset
     public string Title { get; }
     public double Price { get; protected set; }
 
-    // 5. Конструктор с параметрами
+    // Конструктор с параметрами
     protected BaseAsset(string title, double price)
     {
         if (string.IsNullOrWhiteSpace(title)) throw new ArgumentException("Title cannot be empty");
-        if (price <= 0.0) throw new ArgumentException("Price must be positive");
+        if (!double.IsFinite(price) || price <= 0.0) throw new ArgumentException("Price must be positive");
         Title = title;
         Price = price;
         Console.WriteLine($"BaseAsset(): {Title}");
     }
 
-    // 5. Конструктор копирования (глубокая копия)
+    // Конструктор копирования
     protected BaseAsset(BaseAsset other)
     {
         Title = other.Title;
         Price = other.Price;
-        Console.WriteLine($"BaseAsset(const BaseAsset&): {Title}");
+        Console.WriteLine($"BaseAsset(BaseAsset): {Title}");
     }
 
-    // 2. Абстрактный метод
+    // Абстрактные методы
     public abstract double GetDailyYield();
+    public abstract BaseAsset Clone(); // глубокая копия, тип наследника сохраняется
 
-    // 8. Виртуальный метод
+    // Виртуальный метод
     public virtual string Describe() => $"{Title} (цена: {Price:F2}), доходность: {GetDailyYield():F2}%";
 
     // Защищенный метод (protected)
     protected string Header() => Title;
 
-    // 10. this: сеттер
+    // this: возврат this позволяет строить цепочки вызовов
     public BaseAsset SetPrice(double newPrice)
     {
-        if (newPrice <= 0.0) throw new ArgumentException("Price must be positive");
+        if (!double.IsFinite(newPrice) || newPrice <= 0.0) throw new ArgumentException("Price must be positive");
         Price = newPrice;
         return this;
     }
