@@ -30,7 +30,7 @@ public sealed class Wallet
             throw new ArgumentException("Сумма снятия должна быть положительной", nameof(amount));
 
         if (amount > Balance)
-            throw new ArgumentException("В кошельке недостаточно денег", nameof(amount));
+            throw new InsufficientFundsException(amount, Balance);
 
         Balance -= amount;
     }

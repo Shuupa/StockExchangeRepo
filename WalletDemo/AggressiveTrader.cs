@@ -13,6 +13,8 @@ public sealed class AggressiveTrader : BaseTrader
     {
     }
 
+    public new string GetKind() => "агрессивный";
+
     public override bool ShouldBuy(double price, double forecastPrice) => forecastPrice > price;
 
     public override BaseTrader DeepCopy() => new AggressiveTrader(this);
