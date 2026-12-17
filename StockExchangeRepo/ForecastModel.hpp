@@ -14,7 +14,7 @@ private:
 
 public:
     explicit ForecastModel(const std::shared_ptr<Stock>& source);
-    ~ForecastModel();
+    ~ForecastModel() noexcept;
 
     double predictPrice(double changePercent) const;
     void printForecast(double changePercent) const;

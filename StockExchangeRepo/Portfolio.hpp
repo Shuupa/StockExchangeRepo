@@ -1,12 +1,13 @@
 ﻿#pragma once
 
+#include "IAuditable.hpp"
 #include "Stock.hpp"
 #include "Wallet.hpp"
 
 #include <map>
 #include <string>
 
-class Portfolio {
+class Portfolio : public IAuditable {
 private:
     std::string name;
     Wallet wallet;
@@ -14,7 +15,10 @@ private:
 
 public:
     Portfolio(const std::string& name, double startBalance);
-    ~Portfolio();
+    ~Portfolio() noexcept override;
+
+    std::string AuditReport() const override;
+    double getBalance() const;
 
     int getShares(const std::string& ticker) const;
 

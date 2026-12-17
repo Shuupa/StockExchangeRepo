@@ -1,4 +1,5 @@
 ﻿#include "Wallet.hpp"
+#include "WalletExceptions.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -20,7 +21,7 @@ Wallet::Wallet(double balance)
     std::cout << "Кошелёк создан: баланс " << this->balance << '\n';
 }
 
-Wallet::~Wallet()
+Wallet::~Wallet() noexcept
 {
     std::cout << "Кошелёк уничтожен: баланс " << balance << '\n';
 }
@@ -46,7 +47,7 @@ void Wallet::withdraw(double amount)
     }
 
     if (amount > balance) {
-        throw std::invalid_argument("В кошельке недостаточно денег");
+        throw InsufficientFundsException(amount, balance);
     }
 
     balance -= amount;

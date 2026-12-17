@@ -16,7 +16,7 @@ AggressiveTrader::AggressiveTrader(const std::string& name, std::shared_ptr<Port
     std::cout << "AggressiveTrader: конструктор\n";
 }
 
-AggressiveTrader::~AggressiveTrader()
+AggressiveTrader::~AggressiveTrader() noexcept
 {
     std::cout << "AggressiveTrader: деструктор\n";
 }

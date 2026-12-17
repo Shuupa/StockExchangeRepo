@@ -1,4 +1,6 @@
 ﻿#include "Portfolio.hpp"
+#include "TradeExceptions.hpp"
+#include "WalletExceptions.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -13,7 +15,7 @@ Portfolio::Portfolio(const std::string& name, double startBalance)
     std::cout << "Портфель создан: " << this->name << '\n';
 }
 
-Portfolio::~Portfolio()
+Portfolio::~Portfolio() noexcept
 {
     std::cout << "Портфель уничтожен: " << name << '\n';
 }
@@ -31,14 +33,12 @@ int Portfolio::getShares(const std::string& ticker) const
 
 void Portfolio::buyStock(const Stock& stock, int quantity)
 {
-    if (quantity <= 0) {
-        throw std::invalid_argument("Количество должно быть положительным");
-    }
+    CheckQuantity(quantity);
 
     const double cost = stock.getPrice() * quantity;
 
     if (cost > wallet.getBalance()) {
-        throw std::invalid_argument("Недостаточно денег для покупки акций");
+        throw InsufficientFundsException(cost, wallet.getBalance());
     }
 
     wallet.withdraw(cost);
@@ -50,12 +50,10 @@ void Portfolio::buyStock(const Stock& stock, int quantity)
 
 void Portfolio::sellStock(const Stock& stock, int quantity)
 {
-    if (quantity <= 0) {
-        throw std::invalid_argument("Количество должно быть положительным");
-    }
+    CheckQuantity(quantity);
 
     if (quantity > getShares(stock.getTicker())) {
-        throw std::invalid_argument("Нельзя продать больше акций, чем есть");
+        throw NotEnoughHoldingsException(stock.getTicker(), quantity, getShares(stock.getTicker()));
     }
 
     const double income = stock.getPrice() * quantity;
@@ -76,4 +74,14 @@ void Portfolio::printInfo() const
         std::cout << "  " << item.first << ": "
             << item.second << " шт.\n";
     }
+}
+
+double Portfolio::getBalance() const
+{
+    return wallet.getBalance();
+}
+
+std::string Portfolio::AuditReport() const
+{
+    return "Портфель " + name + ": свободно " + std::to_string(wallet.getBalance());
 }

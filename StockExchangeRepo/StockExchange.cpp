@@ -19,7 +19,7 @@ StockExchange::StockExchange(
         << this->name << '\n';
 }
 
-StockExchange::~StockExchange()
+StockExchange::~StockExchange() noexcept
 {
     std::cout << "StockExchange destroyed: "
         << name << '\n';

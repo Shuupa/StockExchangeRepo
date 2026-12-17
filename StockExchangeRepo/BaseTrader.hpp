@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "IPositionSizing.hpp"
 #include "Portfolio.hpp"
 #include "Stock.hpp"
 
@@ -12,7 +13,16 @@ class TradeDesk;
 // поверхностное разделение портфеля - через SharePortfolio().
 class BaseTrader {
 public:
-    virtual ~BaseTrader();
+    virtual ~BaseTrader() noexcept;
+
+    // невиртуальный: раннее связывание (наследники его скрывают)
+    std::string GetKind() const { return "трейдер"; }
+
+    // динамическое конфигурирование
+    void SetSizing(std::unique_ptr<IPositionSizing> sizing);
+    std::string GetSizingName() const;
+    // покупка: количество решает объект поведения
+    void BuyBySizing(const Stock& stock, double forecastPrice);
 
     virtual bool ShouldBuy(double price, double forecastPrice) const = 0;
     virtual std::unique_ptr<BaseTrader> Clone() const = 0;
@@ -47,4 +57,5 @@ private:
     int id;
     std::string name;
     std::shared_ptr<Portfolio> portfolio;
+    std::unique_ptr<IPositionSizing> sizing;
 };
