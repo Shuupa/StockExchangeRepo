@@ -13,3 +13,7 @@ Visual Studio: открыть `StockExchangeRepo.sln`, собрать и зап�
 
     dotnet build WalletDemo
     dotnet run --project WalletDemo
+
+Часть с активами и брокером (ЛР 4–5):
+
+    dotnet run --project csharp

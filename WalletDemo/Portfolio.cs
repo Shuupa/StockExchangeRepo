@@ -4,7 +4,7 @@ using System.Text;
 
 namespace StockExchangeCSharp;
 
-public sealed class Portfolio
+public sealed class Portfolio : IAuditable, IComparable<Portfolio>
 {
     public string Name { get; }
 
@@ -43,7 +43,7 @@ public sealed class Portfolio
         double cost = stock.Price * quantity;
 
         if (cost > _wallet.Balance)
-            throw new ArgumentException("Недостаточно денег для покупки акций", nameof(quantity));
+            throw new InsufficientFundsException(cost, _wallet.Balance);
 
         _wallet.Withdraw(cost);
         _shares[stock.Ticker] = GetShares(stock.Ticker) + quantity;
@@ -59,7 +59,7 @@ public sealed class Portfolio
             throw new ArgumentException("Количество должно быть положительным", nameof(quantity));
 
         if (quantity > GetShares(stock.Ticker))
-            throw new ArgumentException("Нельзя продать больше акций, чем есть", nameof(quantity));
+            throw new NotEnoughHoldingsException(stock.Ticker, quantity, GetShares(stock.Ticker));
 
         double income = stock.Price * quantity;
 
@@ -68,6 +68,13 @@ public sealed class Portfolio
 
         Console.WriteLine($"Продано {quantity} x {stock.Ticker} на сумму {income}");
     }
+
+    public double Balance => _wallet.Balance;
+
+    public string AuditReport() => $"Портфель {Name}: свободно {Balance}";
+
+    // IComparable<Portfolio>: порядок по названию (работает List.Sort)
+    public int CompareTo(Portfolio? other) => string.Compare(Name, other?.Name, StringComparison.CurrentCulture);
 
     public override string ToString()
     {

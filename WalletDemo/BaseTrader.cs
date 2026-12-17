@@ -12,6 +12,19 @@ public abstract class BaseTrader
 
     public static int CreatedCount => _createdCount;
 
+    // объект поведения; стратегии неизменяемы, поэтому копии могут делить один объект
+    private IPositionSizing _sizing = new FixedLot(1);
+
+    // динамическое конфигурирование
+    public IPositionSizing Sizing
+    {
+        get => _sizing;
+        set => _sizing = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    // не virtual: раннее связывание (наследники скрывают его словом new)
+    public string GetKind() => "трейдер";
+
     protected BaseTrader(string name, Portfolio portfolio)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -27,6 +40,7 @@ public abstract class BaseTrader
     protected BaseTrader(BaseTrader other)
         : this(other.Name, new Portfolio(other.Portfolio))
     {
+        _sizing = other._sizing;
     }
 
     public abstract bool ShouldBuy(double price, double forecastPrice);
@@ -80,6 +94,39 @@ public abstract class BaseTrader
         else
         {
             WriteLine($"{Name}: не продаёт {stock.Ticker}");
+        }
+    }
+
+    // покупка: количество решает объект поведения
+    public void BuyBySizing(Stock stock, double forecastPrice)
+    {
+        ArgumentNullException.ThrowIfNull(stock);
+        CheckForecast(forecastPrice);
+
+        if (!ShouldBuy(stock.Price, forecastPrice))
+        {
+            WriteLine($"{Name}: не покупает {stock.Ticker}");
+            return;
+        }
+
+        int quantity = Sizing.Quantity(Portfolio.Balance, stock.Price);
+        if (quantity == 0)
+        {
+            WriteLine($"{Name}: денег не хватает даже на одну акцию по стратегии");
+            return;
+        }
+
+        try
+        {
+            Portfolio.BuyStock(stock, quantity);
+        }
+        catch (InsufficientFundsException error)
+        {
+            // здесь понятно, что делать: купить столько, на сколько хватает денег
+            WriteLine($"{Name}: {error.Message}");
+            int affordable = (int)(error.Available / stock.Price);
+            if (affordable > 0)
+                Portfolio.BuyStock(stock, affordable);
         }
     }
 

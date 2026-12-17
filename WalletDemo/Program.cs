@@ -73,13 +73,13 @@ public static class Program
 
         Console.WriteLine("\n5. Проверка правил");
         try { main.BuyStock(microsoft, 1000); }
-        catch (ArgumentException e) { Console.WriteLine($"Ошибка покупки: {e.Message}"); }
+        catch (InsufficientFundsException e) { Console.WriteLine($"Ошибка покупки: {e.Message}"); }
 
         try { main.SellStock(microsoft, 50); }
-        catch (ArgumentException e) { Console.WriteLine($"Ошибка продажи: {e.Message}"); }
+        catch (NotEnoughHoldingsException e) { Console.WriteLine($"Ошибка продажи: {e.Message}"); }
 
         try { walletA.Withdraw(10000.0); }
-        catch (ArgumentException e) { Console.WriteLine($"Ошибка кошелька: {e.Message}"); }
+        catch (InsufficientFundsException e) { Console.WriteLine($"Ошибка кошелька: {e.Message}"); }
 
         Console.WriteLine("\n6. Сборщик мусора");
         WeakReference<Portfolio> weak = CreateGarbagePortfolio();
@@ -93,5 +93,6 @@ public static class Program
         Console.WriteLine("В C++ деструктор Portfolio вызывался бы сразу при выходе из блока.");
 
         TraderDemo.Run();
+        TraderDemo.RunLab5();
     }
 }

@@ -74,7 +74,7 @@ public static class Program
         {
             TryTrade(asset, 5);
         }
-        ITradable? maybe = index as ITradable;
+        ITradable? maybe = (BaseAsset)index as ITradable; // sealed-класс без интерфейса напрямую привести нельзя
         WriteLine($"index as ITradable: {(maybe is null ? "null" : "объект")}");
 
         WriteLine("\n5. Стандартный интерфейс IComparable<Stock>: порядок по тикеру");

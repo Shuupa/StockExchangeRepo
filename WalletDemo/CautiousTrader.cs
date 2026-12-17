@@ -1,7 +1,11 @@
 ﻿namespace StockExchangeCSharp;
 
-public class CautiousTrader : BaseTrader
+public class CautiousTrader : BaseTrader, IAuditable
 {
+    public new string GetKind() => "осторожный";
+
+    public string AuditReport() => $"Осторожный трейдер {Name}: порог роста {_minGrowth}";
+
     private readonly double _minGrowth;
 
     public CautiousTrader(string name, Portfolio portfolio, double minGrowth = 0.05)
