@@ -19,7 +19,7 @@ CautiousTrader::CautiousTrader(const std::string& name, std::shared_ptr<Portfoli
     std::cout << "CautiousTrader: конструктор\n";
 }
 
-CautiousTrader::~CautiousTrader()
+CautiousTrader::~CautiousTrader() noexcept
 {
     std::cout << "CautiousTrader: деструктор\n";
 }
@@ -37,4 +37,9 @@ std::unique_ptr<BaseTrader> CautiousTrader::Clone() const
 std::string CautiousTrader::Describe() const
 {
     return BaseTrader::Describe() + " [осторожный, минимальный рост " + std::to_string(minGrowth) + "]";
+}
+
+std::string CautiousTrader::AuditReport() const
+{
+    return "Осторожный трейдер " + GetName() + ": порог роста " + std::to_string(minGrowth);
 }

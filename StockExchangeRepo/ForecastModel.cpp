@@ -13,7 +13,7 @@ ForecastModel::ForecastModel(const std::shared_ptr<Stock>& source)
     std::cout << "ForecastModel created for " << ticker << '\n';
 }
 
-ForecastModel::~ForecastModel()
+ForecastModel::~ForecastModel() noexcept
 {
     std::cout << "ForecastModel destroyed for " << ticker << '\n';
 }

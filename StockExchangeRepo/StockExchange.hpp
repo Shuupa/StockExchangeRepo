@@ -12,7 +12,7 @@ private:
 
 public:
     StockExchange(const std::string& name, const std::shared_ptr<Stock>& stock);
-    ~StockExchange();
+    ~StockExchange() noexcept;
 
     void showForecast(double changePercent) const;
     void printInfo() const;

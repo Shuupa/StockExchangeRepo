@@ -7,7 +7,7 @@ private:
 public:
     Wallet();
     explicit Wallet(double balance);
-    ~Wallet();
+    ~Wallet() noexcept;
 
     double getBalance() const;
 

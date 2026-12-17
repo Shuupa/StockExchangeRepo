@@ -10,7 +10,10 @@ public:
     AggressiveTrader(AggressiveTrader&&) noexcept = default;
     AggressiveTrader& operator=(const AggressiveTrader&) = default;
     AggressiveTrader& operator=(AggressiveTrader&&) noexcept = default;
-    ~AggressiveTrader() override;
+    ~AggressiveTrader() noexcept override;
+
+    // скрывает BaseTrader::GetKind
+    std::string GetKind() const { return "агрессивный"; }
 
     bool ShouldBuy(double price, double forecastPrice) const override;
     std::unique_ptr<BaseTrader> Clone() const override;

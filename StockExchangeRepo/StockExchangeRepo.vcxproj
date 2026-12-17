@@ -20,7 +20,11 @@
 	</ItemGroup>
 	<ItemGroup>
 		<ClInclude Include="BaseAsset.hpp" />
-		<ClInclude Include="Bond.hpp" />
+		<ClInclude Include="IAuditable.hpp" />
+    <ClInclude Include="IPositionSizing.hpp" />
+    <ClInclude Include="PositionSizings.hpp" />
+    <ClInclude Include="WalletExceptions.hpp" />
+    <ClInclude Include="Bond.hpp" />
 		<ClInclude Include="Broker.hpp" />
 		<ClInclude Include="CommissionPolicies.hpp" />
 		<ClInclude Include="ForecastModel.hpp" />

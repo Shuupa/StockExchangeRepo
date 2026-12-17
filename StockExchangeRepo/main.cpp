@@ -5,6 +5,7 @@
 #include "PriceLogger.hpp"
 #include "ITradable.hpp"
 #include "TradeExceptions.hpp"
+#include "WalletExceptions.hpp"
 #include "CommissionPolicies.hpp"
 #include "Broker.hpp"
 #include "MarketIndex.hpp"
@@ -384,21 +385,21 @@ void runMyPart()
     try {
         mainPortfolio->buyStock(microsoft, 1000);
     }
-    catch (const std::invalid_argument& error) {
+    catch (const InsufficientFundsException& error) {
         std::cout << "Ошибка покупки: " << error.what() << '\n';
     }
 
     try {
         mainPortfolio->sellStock(microsoft, 50);
     }
-    catch (const std::invalid_argument& error) {
+    catch (const NotEnoughHoldingsException& error) {
         std::cout << "Ошибка продажи: " << error.what() << '\n';
     }
 
     try {
         wallet->withdraw(10000.0);
     }
-    catch (const std::invalid_argument& error) {
+    catch (const InsufficientFundsException& error) {
         std::cout << "Ошибка кошелька: " << error.what() << '\n';
     }
 
@@ -499,6 +500,7 @@ int main()
 #endif
 
     runLab5Demo();
+    runTraderLab5Demo();
 
     std::cout << "\n";
     runLab4Demo();

@@ -1,5 +1,7 @@
 ﻿#include "BaseTrader.hpp"
+#include "PositionSizings.hpp"
 #include "TradeDesk.hpp"
+#include "WalletExceptions.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -20,6 +22,11 @@ std::shared_ptr<Portfolio> CopyPortfolio(const std::shared_ptr<Portfolio>& sourc
     return source ? std::make_shared<Portfolio>(*source) : nullptr;
 }
 
+std::unique_ptr<IPositionSizing> CopySizing(const std::unique_ptr<IPositionSizing>& source)
+{
+    return source ? source->Clone() : nullptr;
+}
+
 }
 
 int BaseTrader::createdCount = 0;
@@ -31,7 +38,7 @@ BaseTrader::BaseTrader()
 }
 
 BaseTrader::BaseTrader(const std::string& name, std::shared_ptr<Portfolio> portfolio)
-    : id(++createdCount), name(name), portfolio(std::move(portfolio))
+    : id(++createdCount), name(name), portfolio(std::move(portfolio)), sizing(std::make_unique<FixedLot>(1))
 {
     if (this->name.empty()) {
         throw std::invalid_argument("Имя трейдера не может быть пустым");
@@ -43,13 +50,15 @@ BaseTrader::BaseTrader(const std::string& name, std::shared_ptr<Portfolio> portf
 }
 
 BaseTrader::BaseTrader(const BaseTrader& other)
-    : id(++createdCount), name(other.name), portfolio(CopyPortfolio(other.portfolio))
+    : id(++createdCount), name(other.name), portfolio(CopyPortfolio(other.portfolio)),
+      sizing(CopySizing(other.sizing))
 {
     std::cout << "BaseTrader: конструктор копирования, " << name << '\n';
 }
 
 BaseTrader::BaseTrader(BaseTrader&& other) noexcept
-    : id(other.id), name(std::move(other.name)), portfolio(std::move(other.portfolio))
+    : id(other.id), name(std::move(other.name)), portfolio(std::move(other.portfolio)),
+      sizing(std::move(other.sizing))
 {
     std::cout << "BaseTrader: конструктор перемещения, " << name << '\n';
 }
@@ -58,8 +67,10 @@ BaseTrader& BaseTrader::operator=(const BaseTrader& other)
 {
     if (this != &other) {
         auto portfolioCopy = CopyPortfolio(other.portfolio);
+        auto sizingCopy = CopySizing(other.sizing);
         name = other.name;
         portfolio = std::move(portfolioCopy);
+        sizing = std::move(sizingCopy);
     }
     return *this;
 }
@@ -69,11 +80,12 @@ BaseTrader& BaseTrader::operator=(BaseTrader&& other) noexcept
     if (this != &other) {
         name = std::move(other.name);
         portfolio = std::move(other.portfolio);
+        sizing = std::move(other.sizing);
     }
     return *this;
 }
 
-BaseTrader::~BaseTrader()
+BaseTrader::~BaseTrader() noexcept
 {
     std::cout << "BaseTrader: деструктор, " << name << '\n';
 }
@@ -106,6 +118,44 @@ void BaseTrader::SellIfDrop(const Stock& stock, double forecastPrice, int quanti
     }
     else {
         std::cout << name << ": не продаёт " << stock.getTicker() << '\n';
+    }
+}
+
+void BaseTrader::SetSizing(std::unique_ptr<IPositionSizing> newSizing)
+{
+    if (!newSizing) {
+        throw std::invalid_argument("Стратегия не задана");
+    }
+    sizing = std::move(newSizing);
+}
+
+std::string BaseTrader::GetSizingName() const { return sizing->GetName(); }
+
+void BaseTrader::BuyBySizing(const Stock& stock, double forecastPrice)
+{
+    CheckForecast(forecastPrice);
+
+    if (!ShouldBuy(stock.getPrice(), forecastPrice)) {
+        std::cout << name << ": не покупает " << stock.getTicker() << '\n';
+        return;
+    }
+
+    const int quantity = sizing->Quantity(portfolio->getBalance(), stock.getPrice());
+    if (quantity == 0) {
+        std::cout << name << ": денег не хватает даже на одну акцию по стратегии\n";
+        return;
+    }
+
+    try {
+        portfolio->buyStock(stock, quantity);
+    }
+    catch (const InsufficientFundsException& error) {
+        // здесь понятно, что делать: купить столько, на сколько хватает денег
+        std::cout << name << ": " << error.what() << '\n';
+        const int affordable = static_cast<int>(error.GetAvailable() / stock.getPrice());
+        if (affordable > 0) {
+            portfolio->buyStock(stock, affordable);
+        }
     }
 }
 
